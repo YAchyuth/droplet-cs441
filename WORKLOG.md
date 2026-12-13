@@ -409,3 +409,48 @@ training sets have negative signed error at θ ≥ 120°. Keep rates: 8 % / 54�
 pool, 11 % / 54 % (limitation) the 2000-render pool that (c) comes from; both now say which.
 **Tests:** tests/test_review_checks.py (theta_table: bins, seed mean, seed 0, sd).
 **Next:** Part B (segmenter-box crops, post-hoc), Part C (split similarity).
+
+## 2026-12-13 10:22 — Review follow-up, Part B: crops from the U-Net box (post hoc, test scored a second time)
+**Did:** `python -m src.phase7b_unet_bbox --device cuda:0` (new module + configs/phase7b_unet_bbox.yaml; inference only,
+cuda:0, 10:12–10:14). The Phase 5a U-Net (best.pt, hflip TTA) segments the 423 val + test frames that hold label_ok
+drops; components follow the mask_fit rule (round(255·p) > 127, ≥ 50 px); each labelled drop takes the component
+whose box has IoU ≥ 0.5 with its manual box (used only to attach the label); the ViT crop uses the predicted box
+with the real_table rule (centre, side 1.5 × max(w, h), 224²). All 35 Phase 6 checkpoints re-scored unchanged (no
+retraining, no reselection; flip TTA). Checks: re-cropping with the manual box reproduces the saved Phase 7
+predictions to 5e-6°, and the manual-box MAEs equal results_table.csv (asserted for every run and split).
+**Numbers:** coverage val 285/293 (97.3 %), test 60/60, test-all 200/200; median box IoU 0.953 / 0.956; no two
+drops share a component. Δ = U-Net − manual on the matched drops (mean over 3 seeds, 95 % bootstrap CI over sample
+ids): val-selected (c) −0.02 [−0.11, +0.07] val, −0.05 [−0.19, +0.09] test, −0.02 [−0.12, +0.08] test-all; all-real
+−0.04 / −0.07 / 0.00; largest |Δ| 0.20° per training set (geometry-only, val), 0.24° per run (a_geom_s2, val). Every
+MAE moves < 0.3° → the bbox concern is small (README says so and quotes the table). Unmatched val drops: sample 164
+frames 1–5 (manual box offset sideways from the drop, IoU 0.46–0.47: probably a misregistered manual mask; labels
+stay frozen, nothing changed) and the flat drop 432 frames 1/5/6 (the U-Net splits it).
+**Label:** post hoc; the test split is scored a second time; no choice depends on it (README section "Robustness:
+bounding box from the segmenter", the A3 caveat and the "Test-set touch" limitation say so).
+**Figures:** figures/phase7/phase7b_bbox_effect.png, figures/phase7/phase7b_bbox_examples.png
+**Outputs:** outputs/phase7b/{matches_val,matches_test,unet_bbox,unet_bbox_runs}.csv, preds/, summary.json;
+results/phase7b_unet_bbox.csv (per training set), results/phase7b_unet_bbox_runs.csv (per run).
+
+## 2026-12-13 10:22 — Review follow-up, Part C: split-independence check
+**Did:** `python -m src.phase1c_split_similarity --device cuda:0` (new module + configs/phase1c_split_similarity.yaml).
+One kept frame per sample → pretrained DINOv2-S/14 + registers (the ViT backbone, not fine-tuned), CLS of the full
+448² frame resized to 224² (full frame, not the drop crop: sessions and setups show in the scene). Cosine distance
+from every val / test sample to its nearest train sample (reference: train → nearest other train), the |id gap| to
+that neighbour, and the share expected by chance if the neighbour were a random train sample.
+**Deviation:** the review suggested frame 1 / the first kept frame. 54 of the 65 test samples with a kept frame
+have only their delivered frame, and that is frame 3 (64 of 65), so frame 1 compares different backdrops. A first
+run with the first-kept-frame rule gave test *farther* from train than val (median 0.191 vs 0.124): an artifact of
+that mismatch, discarded. Final rule: the plain full frame 3 in every split (train 501/526, val 53/58, test 65/65
+in slot 3, otherwise the nearest plain frame). Test sample 211 has no kept frame → 65 test samples.
+**Numbers:** median nearest-train cosine distance test 0.162 vs val 0.164 (difference −0.002, 95 % CI
+[−0.043, +0.024], Mann–Whitney p = 0.14; train → other train 0.156). Nearest train sample within 10 ids: test 85 %,
+val 81 %, train → other train 79 %; chance 3 %. → No evidence that test sits closer to train than val (no extra
+leakage at the embedding level), but neighbouring ids look alike (same substrate, often the same backdrop in the
+example pairs): val and test are interleaved with train in the same way and probably both overstate accuracy on a
+new session or setup. Independence is not claimed (README limitation updated).
+**Figures:** figures/phase1/phase1c_nn_distance.png, figures/phase1/phase1c_nn_examples.png
+**Outputs:** outputs/phase1c/split_similarity{,_samples}.csv; results/phase1c_split_similarity{,_samples}.csv.
+**Also:** run_all.sh: phase1c after Phase 1, phase7b after Phase 7, results/ refresh at the end;
+tests/test_review_checks.py: box IoU, component rule, label matching, crop rule = real_table, nearest neighbour with
+self-exclusion, chance share, frame-slot rule.
+**Next:** full pytest, commit, push.
