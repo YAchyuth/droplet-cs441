@@ -1,0 +1,88 @@
+# Phase 7 — evaluation: real D0 val (selection) and test (reported once), realism, ablations
+# Runs named <name>_s1, <name>_s2 are training-seed repeats of <name> (seed 0); results are aggregated per name.
+data_config: configs/phase1_data.yaml
+labels_csv: data/labels/real_drops.csv
+substrate_tags: data/labels/test_substrate_tags.csv
+segmenter: outputs/phase5/segmenter/best.pt
+sets_dir: outputs/phase5/sets
+runs_root: outputs/phase6
+margin: 1.5
+# overlays (and the Phase 8 pipeline panel ⑥) use the synthetic-only training set with the lowest mean D0-val MAE
+# over its seeds, among the 3-seed synthetic-only sets of the main comparison; written to
+# outputs/phase7/selected_synthetic_run.txt
+synthetic_candidates: [a_geom, b_unfilt, b_unfilt_matched, c_filt_t5]
+theta_runs: [a_geom, b_unfilt, c_filt_t5, d_filt_real500, e_real500, e_real]   # error-vs-θ panel (readability)
+
+labels:
+  a_geom: "(a) geometry-only"
+  a_geom_all: "geometry-only, 8k contours"
+  b_unfilt: "(b) unfiltered diffusion"
+  b_unfilt_matched: "(b') unfiltered, size-matched to (c)"
+  c_filt_t3: "(c) filtered τ=3°"
+  c_filt_t5: "(c) filtered τ=5°"
+  c_filt_t8: "(c) filtered τ=8°"
+  d_filt_real500: "(d) filtered + 500 real"
+  e_real: "(ref) real D0 train only"
+  e_real500: "(ref) 500 real only"
+  ref_train_mean: "(ref) predict train mean"
+  ref_segmenter_fit: "(ref) U-Net mask + geometric fit"
+  n500: "filtered (8k pool), n=500"
+  n1000: "filtered (8k pool), n=1000"
+  n2000: "filtered (8k pool), n=2000"
+  n_all: "filtered (8k pool), all"
+  unfilt_all: "unfiltered, 8k renders"
+  bl_unfilt: "CN+LoRA: unfiltered"
+  bl_filt: "CN+LoRA: filtered"
+
+main_runs: [a_geom, b_unfilt, b_unfilt_matched, c_filt_t3, c_filt_t5, c_filt_t8, d_filt_real500, e_real500, e_real]
+
+ablations:
+  tau:
+    runs: [c_filt_t3, c_filt_t5, c_filt_t8, b_unfilt]
+    x: ["3°", "5°", "8°", "∞"]
+    xlabel: "self-check threshold τ (∞ = unfiltered)"
+    title: "ablation: filter threshold (2000 contours)"
+  n:
+    runs: [n500, n1000, n2000, n_all]
+    x: ["500", "1000", "2000", "all"]
+    xlabel: "number of filtered synthetic training images (τ*, 8k-render pool)"
+    title: "ablation: number of synthetic images"
+  scale:
+    runs: [a_geom, a_geom_all, b_unfilt, unfilt_all]
+    x: ["geom. 2k", "geom. 8k", "unfilt. 2k", "unfilt. 8k"]
+    xlabel: "training set (2000 vs 8000 contours)"
+    title: "ablation: more contours, no filter"
+    connect: false
+  lora:
+    runs: [b_unfilt, bl_unfilt, c_filt_t5, bl_filt]
+    x: ["CN unfilt.", "CN+LoRA unfilt.", "CN filt.", "CN+LoRA filt."]
+    xlabel: "generator (τ = τ*)"
+    title: "ablation: with / without UNet LoRA"
+    connect: false
+
+realism_sets:                 # set csv name → label (KID / FID vs real D0 val+test)
+  geom_only: "geometry-only (silhouette)"
+  unfiltered_cn: "diffusion, unfiltered"
+  filtered_cn_t5: "diffusion, filtered τ*"
+  unfiltered_cn_lora: "diffusion+LoRA, unfiltered"
+  filtered_cn_lora_t5: "diffusion+LoRA, filtered τ*"
+realism_to_run:               # realism label → Phase 6 run trained on that set (realism vs utility plot)
+  "geometry-only (silhouette)": a_geom
+  "diffusion, unfiltered": b_unfilt
+  "diffusion, filtered τ*": c_filt_t5
+  "diffusion+LoRA, unfiltered": bl_unfilt
+  "diffusion+LoRA, filtered τ*": bl_filt
+
+comparisons:                  # paired MAE differences A − B on the same drops (per-drop |error| averaged over each set's
+                              # seeds; 95 % CI = bootstrap over sample ids); @selected = the val-selected synthetic set
+  - [b_unfilt, a_geom, "diffusion vs geometry-only (same 2000 contours)"]
+  - [c_filt_t5, b_unfilt_matched, "filter at equal size: filtered τ* vs unfiltered (746 each)"]
+  - [c_filt_t5, b_unfilt, "filtered τ* (746) vs all unfiltered (1790)"]
+  - [d_filt_real500, e_real500, "filtered synthetic + 500 real vs the same 500 real alone"]
+  - [e_real, d_filt_real500, "all 3474 real vs filtered synthetic + 500 real"]
+  - ["@selected", e_real, "best synthetic-only (val-selected) vs all real"]
+  - [bl_unfilt, b_unfilt, "UNet LoRA vs none, unfiltered"]
+  - [bl_filt, c_filt_t5, "UNet LoRA vs none, filtered τ*"]
+  - [n_all, c_filt_t5, "filtered τ*: 8k-render pool (all kept) vs 2k pool"]
+  - [unfilt_all, b_unfilt, "unfiltered: 8000 vs 2000 renders"]
+  - [a_geom_all, a_geom, "geometry-only: 8000 vs 2000 silhouettes"]

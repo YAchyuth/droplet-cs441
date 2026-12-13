@@ -1,0 +1,83 @@
+# Phase 8 — final figures (figures/final/) + results tables (outputs/phase8/results_tables.md); CPU only
+contours: outputs/phase3/contours.parquet
+pairs_dir: outputs/phase2/pairs
+pair_index: 40                      # which single-drop D0 train pair illustrates panels ①–②
+render_root: outputs/phase4
+softmask_root: outputs/phase5
+variant: cn
+selfcheck_csv: outputs/phase5/selfcheck_cn.csv
+selfcheck_dir: outputs/phase5
+selfcheck_variants: [cn, cn_lora, cn_8k]
+tau: 5                              # the val-selected threshold (see WORKLOG Phase 7)
+labels_csv: data/labels/real_drops.csv
+phase7_config: configs/phase7_eval.yaml   # run labels
+phase7_preds: outputs/phase7/preds
+vit_run: auto                       # panel ⑥: auto = outputs/phase7/selected_synthetic_run.txt (val-selected)
+results_table: outputs/phase7/results_by_trainset.csv   # seed-aggregated; per seed: results_table.csv
+realism_csv: outputs/phase7/realism.csv
+table_order: [a_geom, b_unfilt, b_unfilt_matched, c_filt_t3, c_filt_t5, c_filt_t8, d_filt_real500, e_real500, e_real,
+              ref_train_mean, ref_segmenter_fit, n500, n1000, n2000, n_all, unfilt_all, a_geom_all, bl_unfilt, bl_filt]
+copy:                               # source → name in figures/final/ (final_01_pipeline.png is drawn by the script)
+  figures/phase1/phase1_split_counts.png: final_02_data_splits.png
+  figures/phase1/phase1_theta_hist.png: final_03_real_label_distribution.png
+  figures/phase1/phase1_maskfit_qa_00.png: final_04_real_labels_maskfit_qa.png
+  figures/phase2/phase2_heldout_step03000.png: final_05_controlnet_heldout.png
+  figures/phase2/phase2_lora_heldout_step01500.png: final_06_lora_heldout.png
+  figures/phase3/phase3_contours_25.png: final_07_analytic_contours.png
+  figures/phase3/phase3_cond_vs_real.png: final_08_condition_format_match.png
+  figures/phase4/phase4_samples_grid_cn.png: final_09_renders_cn.png
+  figures/phase4/phase4_zoom_cn.png: final_10_renders_zoom_cn.png
+  figures/phase4/phase4_samples_grid_cn_lora.png: final_11_renders_cn_lora.png
+  figures/phase5/phase5_segmenter_val_examples.png: final_12_segmenter_val_examples.png
+  figures/phase5/phase5_instrument_noise.png: final_13_instrument_noise.png
+  figures/phase5/phase5_dtheta_hist_cn_8k.png: final_14_selfcheck_dtheta_hist.png
+  figures/phase5/phase5_dtheta_vs_theta_cn_8k.png: final_15_selfcheck_error_law.png
+  figures/phase5/phase5_best_worst_cn_8k.png: final_16_selfcheck_best_worst.png
+  figures/phase5/phase5_acceptance_cn_8k.png: final_17_selfcheck_acceptance.png
+  figures/phase6/phase6_crops_augmentation.png: final_18_vit_input.png
+  figures/phase6/phase6_val_summary.png: final_19_val_summary.png
+  figures/phase7/phase7_mae_by_trainset.png: final_20_mae_by_trainset.png
+  figures/phase7/phase7_error_vs_theta.png: final_21_error_vs_theta.png
+  figures/phase7/phase7_ablations.png: final_22_ablations.png
+  figures/phase7/phase7_realism.png: final_23_realism.png
+  figures/phase7/phase7_test_overlays_best.png: final_24_test_overlays_best.png
+  figures/phase7/phase7_test_overlays_worst.png: final_25_test_overlays_worst.png
+  figures/phase8/phase8_compute_timeline.png: final_26_compute_timeline.png
+  figures/phase0/phase0_environment_card.png: final_27_environment_card.png
+  figures/phase7/phase7_paired_differences.png: final_28_paired_differences.png
+logs_dir: outputs/logs
+timeline:                           # Gantt of outputs/logs/*.log; the logs do not record the device, so these
+  lanes: ["cuda:0", "cuda:1", "cpu"]   # ordered rules (first match wins) follow the commands in WORKLOG.md / run_all.sh
+  devices:
+    - ["^(q[A-Z]_|queue_|pytest|phase7_smoke)", skip]
+    - ["figures$", skip]
+    - ["^phase6_e_real$", "cuda:1"]
+    - ["^phase6_(bl_|n2000|n_all|a_geom_all)", "cuda:1"]
+    - ["^phase6_summary", skip]
+    - ["^phase6_", "cuda:0"]
+    - ["^phase5_segmenter", "cuda:1"]
+    - ["^phase5_selfcheck_cn_lora", "cuda:1"]
+    - ["^phase5_selfcheck", "cuda:0"]
+    - ["^phase2_lora", "cuda:1"]
+    - ["^phase2_controlnet", "cuda:0"]
+    - ["^phase4_cn_lora", "cuda:1"]
+    - ["^phase4_.*(_s1|_s0_rev)$", "cuda:1"]
+    - ["^phase4_.*_s0$", "cuda:0"]
+    - ["^phase7_(eval|fid)", "cuda:0"]
+    - ["^phase[13]", cpu]
+  kinds:
+    - ["^phase2", "P2 generator training"]
+    - ["^phase[13]", "P1/P3 data + contours (CPU)"]
+    - ["^phase4", "P4 render"]
+    - ["^phase5_segmenter", "P5a segmenter"]
+    - ["^phase5", "P5 self-check"]
+    - ["^phase6", "P6 ViT training"]
+    - ["^phase7", "P7 evaluation"]
+  colors:
+    "P2 generator training": "#C44E52"
+    "P1/P3 data + contours (CPU)": "#BBBBBB"
+    "P4 render": "#DD8452"
+    "P5a segmenter": "#8172B3"
+    "P5 self-check": "#937860"
+    "P6 ViT training": "#4C72B0"
+    "P7 evaluation": "#55A868"

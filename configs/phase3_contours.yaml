@@ -1,0 +1,48 @@
+# Phase 3 — analytic contours with exactly known contact angles (CLAUDE.md §3, §4 Phase 3)
+seed: 0
+n: 8000                       # ids are iid draws: any prefix (e.g. the first 2000) is an unbiased subset
+out_dir: outputs/phase3
+workers: 16                   # ≤ 16 and 1 BLAS thread each: the GPUs' training jobs need CPU too
+
+# canvas + condition format: must equal Phase 2 (asserted against phase2_config)
+phase2_config: configs/phase2_controlnet.yaml
+image_size: 512
+edge_width_px: 1.5
+
+# labels
+theta_range: [10.0, 170.0]    # θ_L ~ U[10°, 170°]
+symmetric_frac: 0.40          # circle, θ_R = θ_L
+max_asym_deg: 30.0            # two_arc: θ_R = θ_L + U[−30°, 30°], reflected into theta_range
+
+# size / placement matched to real D0-train drops (complete drops, same instrument + split as this repo)
+real_drops_csv: data/inherited/d0_drops_2026-10-27.csv
+real_image_size: 448
+size_clip_pct: [2, 98]        # log-normal size clipped to the real p2–p98
+baseline_jitter_px: 4.0       # substrate height = empirical real base row + N(0, 4 px)
+min_height_px: 12.0           # apex height floor (very flat drops are widened, θ untouched)
+margin_px: 8
+tilt_sigma_deg: 1.5
+tilt_max_deg: 5.0
+shrink_factor: 0.9            # size × this until the drop fits (θ never redrawn)
+max_tries: 200
+n_arc: 1024
+n_base: 128
+mask_band_px: 6.0
+alignment_tol_px: 1.0         # mask 0.5 iso-line ↔ analytic contour
+
+syn_val_frac: 0.10            # split_syn: train 90 % / val 10 % (synthetic monitoring only)
+real_conditions_dir: outputs/phase2/pairs/train   # for the format-match figure (read-only)
+
+silhouette:                   # geometry-only renders (training set (a), no diffusion)
+  bg_level: [0.15, 0.95]
+  sub_level: [0.05, 0.90]
+  drop_level: [0.05, 0.95]
+  tint: 0.08
+  gradient: [-0.15, 0.15]
+  min_contrast_bg_sub: 0.12
+  min_contrast_bg_drop: 0.15
+  highlight_prob: 0.5
+  highlight_gain: [0.10, 0.40]
+  highlight_sigma: [0.10, 0.30]   # × apex height
+  blur_sigma: [0.5, 1.5]          # px
+  noise_sigma: [0.005, 0.03]

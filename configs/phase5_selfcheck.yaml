@@ -1,0 +1,12 @@
+# Phase 5 — geometric self-check (label filter) of the Phase 4 renders
+data_config: configs/phase1_data.yaml          # mask_fit block = the same instrument as the real labels
+contours: outputs/phase3/contours.parquet
+render_root: outputs/phase4
+segmenter: outputs/phase5/segmenter/best.pt    # U-Net trained on D0 train masks only (Phase 5a)
+out_root: outputs/phase5
+sets_dir: outputs/phase5/sets
+taus: [3, 5, 8]                                # CLAUDE.md: try 3°, 5°, 8° (picked on real val in Phase 6/7)
+workers: 24
+# estimator: side circle with the analytic substrate line given (Phase 5a recommendation);
+# contour points closer than this to the line are ignored (px at 448², scaled ×512/448 for renders)
+kb_band_px: 5.0

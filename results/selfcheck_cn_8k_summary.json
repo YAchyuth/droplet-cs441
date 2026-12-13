@@ -1,0 +1,33 @@
+{
+ "variant": "cn_8k",
+ "n_images": 8000,
+ "measurable_both_sides": 6538,
+ "no_drop": 26,
+ "median_iou": 0.9200921684411945,
+ "images_with_extra_drops": 1657,
+ "median_abs_dtheta": 3.061429153159395,
+ "mean_abs_dtheta": 5.289968330023392,
+ "p90_abs_dtheta": 10.517278804119696,
+ "instr_median_abs": 0.02789292621653061,
+ "instr_p90_abs": 0.14768934300514297,
+ "p1_rule_median_abs": 9.328405990697789,
+ "p1_rule_p90_abs": 75.49164930384269,
+ "p1_rule_coverage_sides": 0.758125,
+ "coverage_sides": 0.8668125,
+ "keep_frac": {
+  "3": 0.230625,
+  "5": 0.426375,
+  "8": 0.60175
+ },
+ "set_sizes": {
+  "geom_only_8k": 8000,
+  "unfiltered_cn_8k": 8000,
+  "filtered_cn_8k_t3": 1845,
+  "filtered_cn_8k_t5": 3411,
+  "filtered_cn_8k_t8": 4814
+ },
+ "law_db_px": 1.2517824952221428,
+ "law_c0_deg": 2.0799959594888286,
+ "law_db_px_instr": 0.01198857890883187,
+ "law_c0_deg_instr": 0.04547474754384374
+}
