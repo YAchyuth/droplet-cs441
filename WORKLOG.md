@@ -479,3 +479,8 @@ keeps it). Checked against Phase 3: θ_L ~ U[10°, 170°] (configs/phase3_contou
 (src/phase3_contours.py), so the sentence matches what the sampler does; the sign convention (b > 0 when the centre
 is below the line, θ < 90°) matches CLAUDE.md §3. No number changed.
 **Next:** commit, push.
+
+## 2026-12-13 16:00 — README rewritten as a paper-style project page
+**Did:** Old README (375 lines) moved unchanged to `docs/FULL_RESULTS.md` (image/link paths adjusted, pointer line added at top). New short `README.md`: title block, links, pipeline figure, abstract, contributions, method (with explorer GIF), main results table, findings, limitations, reproduce, repository, acknowledgments, BibTeX. All numbers copied from the old README; no results, splits, labels or checkpoints changed.
+**Problems:** none. Video/PDF links not added yet (not available).
+**Next:** add report PDF and video links when they exist.
