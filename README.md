@@ -3,6 +3,13 @@
 **Question.** Does a boundary-conditioned diffusion model preserve measurable droplet geometry well enough that
 synthetic images with *analytic* contact-angle labels can train a real-world contact-angle estimator?
 
+### Geometry
+
+Each drop side is a circle of radius R cut by the substrate line at signed distance b, so θ = arccos(b/R); sample
+θ uniformly and set b = R·cos θ. The sensitivity Δθ ≈ Δb/(R·sin θ) motivates our error-law test.
+
+![secant explorer](figures/final/secant_explorer.png)
+
 ```
 real D0 photos + masks ─► [P2] fine-tune SD 1.5 + ControlNet on (contour map → photo) ─┐
                                                                                        ├─► [P4] render ─► [P5] re-measure θ, keep |Δθ| ≤ τ ─► [P6] ViT (θ_L, θ_R) ─► [P7] real test

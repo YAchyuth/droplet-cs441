@@ -466,3 +466,16 @@ other 28, the compute timeline and results_tables.md are byte-identical to the c
 README: the Phase 7b / 1c figure links now point at the figures/final copies (robustness section, interleaved-split
 limitation), "More figures" lists final_29–final_32; wording unchanged apart from line wrapping. No number changed.
 **Next:** commit, push.
+
+## 2026-12-13 11:12 — README: Geometry subsection
+**Did:** README gets a short "Geometry" subsection after the Question paragraph (user's text: θ = arccos(b/R),
+sample θ uniformly and set b = R·cos θ, sensitivity Δθ ≈ Δb/(R·sin θ) behind the error-law test) and the figure
+figures/final/secant_explorer.png. The figure and docs/secant_explorer.html (the interactive page) come from the
+user's commit 46dbacd, pushed to GitHub directly; this copy had not pulled it, so a first local commit that used a
+locally rendered screenshot was rejected on push (remote ahead), dropped before it was pushed, and the branch
+fast-forwarded to 46dbacd. The figure shows the explorer in its default state (b/R = 0.35 → θ = 69.5°, Δθ = 0.61°
+for Δb = 1 % of R). It is not drawn by src.phase8_report (which deletes nothing in figures/final, so a re-run
+keeps it). Checked against Phase 3: θ_L ~ U[10°, 170°] (configs/phase3_contours.yaml) and b_side = R_side·cos θ_side
+(src/phase3_contours.py), so the sentence matches what the sampler does; the sign convention (b > 0 when the centre
+is below the line, θ < 90°) matches CLAUDE.md §3. No number changed.
+**Next:** commit, push.
