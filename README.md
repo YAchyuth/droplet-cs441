@@ -8,7 +8,9 @@ synthetic images with *analytic* contact-angle labels can train a real-world con
 Each drop side is a circle of radius R cut by the substrate line at signed distance b, so θ = arccos(b/R); sample
 θ uniformly and set b = R·cos θ. The sensitivity Δθ ≈ Δb/(R·sin θ) motivates our error-law test.
 
-![secant explorer](figures/final/secant_explorer.png)
+[![secant explorer: drag b/R, the contact angle and error curve update](figures/final/secant_explorer.gif)](https://yachyuth.github.io/secant_explorer.html)
+
+*Animated preview. Click it to open the interactive explorer (drag the slider yourself): https://yachyuth.github.io/secant_explorer.html*
 
 ```
 real D0 photos + masks ─► [P2] fine-tune SD 1.5 + ControlNet on (contour map → photo) ─┐
