@@ -12,6 +12,7 @@ margin: 1.5
 # outputs/phase7/selected_synthetic_run.txt
 synthetic_candidates: [a_geom, b_unfilt, b_unfilt_matched, c_filt_t5]
 theta_runs: [a_geom, b_unfilt, c_filt_t5, d_filt_real500, e_real500, e_real]   # error-vs-θ panel (readability)
+theta_bins: [0, 20, 40, 60, 80, 100, 120, 140, 160, 180]   # signed_error_by_theta.csv (same bins as the figure)
 
 labels:
   a_geom: "(a) geometry-only"

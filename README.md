@@ -1,4 +1,4 @@
-# Synthetic droplets with exact contact angles → a ViT angle estimator (CS 441 final project)
+# Synthetic droplets with analytic contact-angle labels → a ViT angle estimator (CS 441 final project)
 
 **Question.** Does a boundary-conditioned diffusion model preserve measurable droplet geometry well enough that
 synthetic images with *analytic* contact-angle labels can train a real-world contact-angle estimator?
@@ -13,14 +13,21 @@ analytic contours with exact θ_L, θ_R (secant circle / two-arc) ─► [P3] sa
 
 ## Results
 
-**Short answer: partly.** The fine-tuned ControlNet keeps the contact angle approximately, not exactly. On
-8000 renders, the angle re-measured from the image differs from the analytic label by a median of 3.1° per
-contact point (p90 10.5°); the fitting code alone contributes 0.03°, and the segmenter about 1.6°. A ViT trained
-**only** on renders with their analytic labels measures real drops it never saw to **3.84 ± 0.23° MAE** on D0
-test. That run is the val-selected synthetic set: 746 renders that passed a 5° self-check, 3 training seeds.
-That is 4.0° better than the same ViT trained on the same contours drawn as plain silhouettes (7.80°), and 1.7°
-worse than the same ViT trained on 3474 real drops (2.12 ± 0.08°). The self-check filter adds only a little. Adding filtered renders to a small real
-set (500 drops) helps slightly. All "ground truth" here is fitted from manual masks (see the limitations).
+**Short answer: partly.** Conditional diffusion keeps the contact angle to a median of 3.1° (p90 10.5°). A ViT
+trained on filtered diffusion renders with analytic labels reaches **3.84° (95 % CI [3.26, 4.29], seed-0
+bootstrap over samples; seed sd 0.23)** on real test drops, vs 7.80° for plain silhouettes, and is 1.7° behind a
+ViT trained on 3,474 real drops (2.12 ± 0.08°). The 3.1° is measured on 8000 renders (angle re-measured from the
+image vs the analytic label, per contact point; the fitting code alone contributes 0.03°, the segmenter about
+1.6°). The 3.84° model is the val-selected synthetic set (746 renders that passed a 5° self-check, 3 training
+seeds), scored on the 60 primary D0 test drops. It uses no real *labels* in ViT training, but real data enters
+in three other places: (1) the ControlNet is fine-tuned on the 3,894 real D0 training photos; (2) the
+self-check segmenter is trained on D0 training masks; (3) the ViT checkpoint (and τ) is selected on real D0 val
+labels, and several synthetic-only runs peak at step 250, the first evaluation (5 of the 26 synthetic-only runs,
+7 more at step 500; the selected set's three seeds at 250 / 500 / 500 of 2000 steps; `results/results_table.csv`,
+column `best_step`). The Phase-3 contour sampler also matches drop size, position, substrate height and tilt to
+D0 train. The self-check filter adds only a little; adding filtered renders to a small real set (500 drops)
+helps slightly. All "ground truth" here is fitted from manual masks, and every real crop is centred on the manual
+mask's bounding box (see the limitations).
 
 ![MAE by training set](figures/final/final_20_mae_by_trainset.png)
 
@@ -79,15 +86,22 @@ What the numbers say:
    for every diffusion set, and 2.3 × 10⁻³ for real train vs real val+test.
 2. **The renders keep the angle to a few degrees, worst for steep drops.** Self-check on 8000 renders: median
    |Δθ| 2.6–2.9° below 90°, 3.1–3.4° at 90–150°, 5.3° at 160–170° (where renders come out 3.7° flatter than the
-   label on average). The CLAUDE.md law Δθ ≈ κ·Δb / sin θ holds on the steep side only. On the flat side the
+   label on average). The ViT is still trained on the analytic label, so at 160–170° image and label disagree by
+   about that much; training on the re-measured angle instead is an untested alternative (future work). The
+   CLAUDE.md law Δθ ≈ κ·Δb / sin θ holds on the steep side only. On the flat side the
    error is smaller than the law predicts (`figures/final/final_15_selfcheck_error_law.png`,
    `outputs/phase5/selfcheck_cn_8k_by_theta.csv`).
 3. **The self-check filter helps only a little.** At equal size, filtered beats unfiltered by 0.50° on test
    (CI [−0.90, −0.10]); on val (−0.30°) and test-all (−0.35°) the CIs touch zero. τ = 5° was best on val among
    3°/5°/8° (4.74 vs 5.01 / 4.89), within about one seed-sd. Filtering has a cost: τ = 5° keeps 8 % of the
-   renders at 160–170° but 54–55 % at 30–90°, so the filtered sets under-represent steep drops. At the
-   largest sizes (single seeds), val prefers the filtered pool (3047: 4.12° vs 7170 unfiltered: 4.42°) and
-   test prefers the bigger unfiltered pool (3.58° vs 2.93°). That comparison is not resolved.
+   renders at 160–170° but 54–55 % at 30–90° (8000-render pool; 11 % vs 49–54 % in the 2000-render pool that
+   (c) is drawn from), so the filtered sets under-represent steep drops. Every model under-predicts steep drops,
+   but the filtered set no more than the unfiltered ones: at label θ ≥ 120° (89 test-all contact points) the
+   mean signed error is −5.9 ± 2.2° for (c), −7.1 ± 1.1° for (b) and −7.8 ± 1.2° for (b′) (mean ± sd over 3
+   seeds; `results/signed_error_by_theta.csv`). The under-representation does not show up as extra steep-drop
+   bias here; a θ-balanced filtered set was not tried. At the largest sizes (single seeds), val prefers the
+   filtered pool (3047: 4.12° vs 7170 unfiltered: 4.42°) and test prefers the bigger unfiltered pool (3.58° vs
+   2.93°). That comparison is not resolved.
 4. **Synthetic-only is still 1.7° behind real data.** The val-selected synthetic set is 1.73° worse than
    all-real on test (CI [1.27, 2.19]). The largest synthetic run (7170 unfiltered renders, one seed) reaches
    2.93° on test, about the level of 500 real drops (2.84°). On val it sits well above that (4.42° vs 3.70°), so
@@ -102,13 +116,18 @@ What the numbers say:
 7. **Porous/mortar drops are harder for every model.** Test-all, val-selected synthetic set: 5.81° porous vs
    3.93° smooth; all-real: 3.64° vs 2.17°. The synthetic-to-real gap is larger on porous substrates (2.2° vs
    1.8°). Note that the classical U-Net + fit reference fails mostly on smooth samples (13.2° vs 5.8°).
-8. **Every model under-predicts steep drops** (mean signed error on test-all: −1.3° all-real, −2.0° for (d)
-   and 500-real, −2.5° filtered, −3.8° unfiltered, −8.6° silhouettes; the bias grows above 90°,
-   `figures/final/final_21_error_vs_theta.png`). The real-data model shares part of it: regression toward the
-   mean, and few steep training drops.
-9. **Learning beats the classical pipeline.** The same U-Net masks fed to the geometric fit, without learning,
-   give 13.4° on test with 86 % coverage. Every diffusion-trained ViT is 9–11° better on test and always
-   returns an answer.
+8. **Every model under-predicts steep drops** (mean signed error on test-all, mean over 3 seeds: −1.5° all-real,
+   −1.7° (d), −1.8° 500-real, −3.6° filtered, −4.2° unfiltered, −7.0° silhouettes; at label θ ≥ 120°: −2.4°,
+   −3.7°, −3.2°, −5.9°, −7.1°, −15.5°; `results/signed_error_by_theta.csv`; the bias grows above 90°,
+   `figures/final/final_21_error_vs_theta.png`, which draws the seed-0 runs). The real-data model shares part of
+   it: regression toward the mean, and few steep training drops.
+9. **Learning beats the classical pipeline by about 3° (test-all) to 9° (primary test).** The same U-Net masks
+   fed to the geometric fit, without learning, give 8.22° on test-all and 13.37° on the 60-drop primary test
+   (CI [7.20, 21.53]), scored only on the drops where the fit succeeds (86 % of test-all, 48 of the 60 primary
+   drops, 76 % of val). The val-selected synthetic-only ViT gets 5.12° and 3.84° on the same splits (3.1° and
+   9.5° better) and always returns an answer. The classical method fails mostly on smooth samples (13.15° vs
+   5.76° on porous drops); on porous drops it is about as good as the synthetic-only ViT (5.76° on the 114 it
+   covers vs 5.81° on all 127).
 
 Self-check (Phase 5) and realism (Phase 7), from `outputs/phase8/results_tables.md`:
 
@@ -127,14 +146,17 @@ Self-check (Phase 5) and realism (Phase 7), from `outputs/phase8/results_tables.
 
 More figures: ablations `final_22`, realism vs utility `final_23`, best/worst test overlays `final_24`/`final_25`,
 self-check `final_14`–`final_17`, renders `final_09`–`final_11`, compute timeline `final_26`.
-All numbers come from `outputs/phase7/results_by_trainset.csv`, `comparisons.csv`, `realism.csv` and
-`outputs/phase5/selfcheck_*_summary.json`. `outputs/` is not in the git repository; copies of these tables are in
-`results/`.
+All numbers come from `outputs/phase7/results_by_trainset.csv`, `results_table.csv`, `comparisons.csv`,
+`realism.csv`, `signed_error_by_theta.csv`, `outputs/phase5/selfcheck_*_summary.json` and
+`selfcheck_*_by_theta.csv`. `outputs/` is not in the git repository; copies of these tables are in `results/`.
 
-**What this test can and cannot show.** It can show whether a model trained on synthetic images alone
-reproduces the *mask-fit* geometry of real drops from other samples of the same rig. It cannot show accuracy
-against an instrument (goniometer). D0 has none, and the self-check, the real labels and the segmenter share
-the same annotation style and fitting code family. A bias common to all of them would be invisible.
+**What this test can and cannot show.** It can show whether a ViT trained with no real angle labels reproduces
+the *mask-fit* geometry of held-out real drops: other sample ids of the same rig, interleaved with the training
+ids, so not necessarily from other sessions (see the limitations). It cannot show accuracy against an instrument
+(goniometer). D0 has none, and the self-check, the real labels and the segmenter share the same annotation style
+and fitting code family. A bias common to all of them would be invisible. It is also not an image-only test:
+every real crop (train, val and test) is centred and sized on the bounding box of the drop's manual mask, so
+the model is told where the drop is and how large it is.
 
 
 ## What was built (one paragraph per phase)
@@ -196,25 +218,37 @@ classical pipeline "U-Net mask + geometric fit" with no learning.
   masks and the fitter (contact-point placement, gravity flattening, refraction at the contact line) cannot be
   seen. The self-check uses the same fitting code family (side-circle variant, known baseline) and a segmenter
   trained on the same annotation style → filter and test labels are not independent (CLAUDE.md §2 circularity).
-  What the test *can* show: whether a model trained on synthetic images alone reproduces the mask-fit geometry
-  of real drops it never saw. What it *cannot* show: absolute accuracy against an instrument.
+  What the test *can* show: whether a model trained without real angle labels reproduces the mask-fit geometry
+  of held-out real drops. What it *cannot* show: absolute accuracy against an instrument.
 - **Small test set.** The primary test set is 60 drops from 57 samples (the delivered `test/` frames); 95 % CIs
   (bootstrap over samples) are about ±0.5–1°, so differences below ~1° between training sets are not
   resolved by the test set; the val set (293 drops / 48 samples) is not much larger. Training-seed spread
   (3 seeds) is reported for the main comparison and the LoRA ablation; the τ = 3°/8° runs and the size
   ablation are single-seed, and the seed-to-seed spread of the synthetic-only runs (up to ~1.5° for
   geometry-only) is as large as some of the differences between training sets.
+- **The test split is interleaved with train, not session-independent.** Splits are by sample id, and
+  `session_id` equals `sample_id` in `data/splits/*.csv`, so it carries no grouping information. Test ids are
+  every tenth sample (65 of the 66 test ids are 1, 11, 21, …, 641; the other is 48), so train and test are
+  interleaved, and 120 of the 189 test frames come from the n-series (ids 521–650, L/R crops of wider frames,
+  mostly concrete/mortar). We could not verify that neighbouring ids come from different sessions. If they were
+  photographed in the same session or on the same substrate or setup, train and test share setups and the test
+  is easier than a session-independent split would be.
 - **Only drops with a reliable label are scored** (`label_ok`: both sides valid and stable). Drops touching the
   image border, very small arcs and unstable fits are excluded from val and test, which removes some of the
   hardest cases.
+- **The ViT is given the drop's bounding box from the manual mask.** `real_table()` in `src/phase6_vit.py`
+  builds every real crop (train, val and test) from `bbox_x0 … bbox_y1` of the hand-drawn mask: centre of the
+  box, side 1.5 × its larger edge, resized to 224². The model is therefore not image-only: it is told where the
+  drop is and how large it is, and a deployed estimator would need a detector for that step.
 - **"Porous" is a hand tag.** The porous/smooth split of the test samples was tagged by eye from one frame per
   sample (14 of 66 tags marked uncertain); porous scenes also occur in D0 train, so the generator has seen
   porous *substrates*, just never these drops.
 - **The generator is in-domain.** It is fine-tuned on D0 train photos of the same rig and backdrops as the test
   drops. The result says nothing about transfer to other cameras, shadowgraph lighting or other liquids.
 - **The filter has a ~2° noise floor and a bias.** Δθ includes the segmenter's own error (median 1.6° on real
-  val), so τ = 3° also rejects good renders; rejection is strongly θ-dependent (11 % kept at 160–170° vs 54 %
-  at 60–90° for τ = 5°), so the filtered sets are no longer uniform in θ and under-represent steep drops.
+  val), so τ = 3° also rejects good renders; rejection is strongly θ-dependent (τ = 5° keeps 11 % at 160–170°
+  vs 54 % at 60–90° in the 2000-render pool, 8 % vs 54 % in the 8000-render pool), so the filtered sets are no
+  longer uniform in θ and under-represent steep drops.
 - **Generator failure modes** that survive into the unfiltered set: flat drops (θ ≲ 25°) rendered as dark
   lenses or merged with the substrate edge; extra drops in 21 % of renders (1657 of 8000; outside the ViT crop in
   most cases); bent substrates near 170°.

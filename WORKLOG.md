@@ -378,3 +378,34 @@ commit = 233 files (152 MB, 129 of them figure PNGs; `.git` 107 MB). Audit of th
 in src/, tests/, configs/, figures/, data/, results/ is tracked. Remote `origin` = `git@github.com:YAchyuth/droplet-cs441.git`
 (SSH; the local key authenticates as YAchyuth). `gh` is not installed, so the empty private repo is created on github.com.
 **Next:** push `main` once the private repo exists.
+
+## 2026-12-13 10:09 — Review follow-up, Part A: README wording
+**Did:** README wording from the outside review (REVISIONS.md, Part A); text only, plus one table built from saved
+predictions. Title: "exact contact angles" → "analytic contact-angle labels". Results lead (A8/A5/A2): median
+3.1° (p90 10.5°) angle preservation; **3.84° (95 % CI [3.26, 4.29], seed-0 bootstrap over samples; seed sd 0.23)**
+vs 7.80° silhouettes, 1.7° behind all-real; "no real *labels* in ViT training" plus where real data does enter:
+ControlNet on 3894 D0 train photos, segmenter on D0 train masks, checkpoint and τ chosen on D0 val labels (5 of the
+26 synthetic-only runs peak at step 250, 7 more at 500; the selected set's seeds at 250/500/500; best_step in
+results/results_table.csv), and (added, not in the review list) the Phase-3 sampler matched to D0 train
+size/position/tilt. Finding 9 (A1): classical U-Net + fit 8.22° test-all / 13.37° primary (CI [7.20, 21.53]),
+coverage 86 % test-all, 48/60 primary, 76 % val; val-selected synthetic-only ViT 3.1° / 9.5° better; classical
+fails mostly on smooth samples (13.15° vs 5.76° porous) and on porous drops is about as good as the synthetic-only
+ViT (5.76° on the 114 it covers vs 5.81° on all 127). A3: ViT crops come from the manual-mask bbox → in "What this
+test can and cannot show" and a Limitations bullet. A4 (checked on data/splits/*.csv): session_id == sample_id in
+all three splits; 65/66 test ids ≡ 1 mod 10 (1 … 641; the other is 48), no train id ≡ 1 mod 10, val ids spread
+over all residues (10 % random, stratified by family); 120 of the 189 kept test frames are n-series → Limitations
+bullet; "other samples of the same rig" / "drops it never saw" softened to held-out drops with interleaved ids.
+A7: finding 2 notes the ViT trains on the analytic label although steep renders measure 3.7° flatter.
+**Deviation (A6):** the suggested "−2.5° filtered vs −3.8° unfiltered" are the overall test-all signed errors of the
+seed-0 runs (legend of phase7_error_vs_theta.png), not steep-drop numbers, and no CSV held them. New
+`python -m src.phase7_eval --theta-table` → outputs/phase7/signed_error_by_theta.csv (from the saved per-drop test
+predictions; no model run, nothing re-scored; a full Phase 7 run writes it too). Label θ ≥ 120° (89 contact
+points), mean ± sd over 3 seeds: filtered (c) −5.9 ± 2.2°, unfiltered (b) −7.1 ± 1.1°, size-matched (b′)
+−7.8 ± 1.2°. The filtered set is not more biased on steep drops, so "under-representation is a likely
+contributor" is not supported and was not written; the README says it does not show up as extra bias and that a
+θ-balanced set was not tried. Finding 8 now quotes seed means (−1.5° all-real … −7.0° silhouettes; θ ≥ 120°:
+−2.4° … −15.5°) instead of unlabelled seed-0 values; the figure still draws seed 0 and the README says so. All 17
+training sets have negative signed error at θ ≥ 120°. Keep rates: 8 % / 54–55 % (finding 3) is the 8000-render
+pool, 11 % / 54 % (limitation) the 2000-render pool that (c) comes from; both now say which.
+**Tests:** tests/test_review_checks.py (theta_table: bins, seed mean, seed 0, sd).
+**Next:** Part B (segmenter-box crops, post-hoc), Part C (split similarity).
