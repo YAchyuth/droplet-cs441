@@ -19,6 +19,7 @@ r"""Phase 7 — evaluation on real drops (val: selection; test: reported once) +
 
 Usage:  python -m src.phase7_eval --config configs/phase7_eval.yaml --device cuda:0 [--skip-fid | --reuse-fid]
         python -m src.phase7_eval --fid-only --device cuda:0     # FID/KID of the image sets only (needs no model)
+        python -m src.phase7_eval --theta-table                  # error by label θ from the saved test predictions
 """
 
 from __future__ import annotations
@@ -65,6 +66,31 @@ def boot_ci(e: pd.DataFrame, col: str = "ae", n: int = 2000, seed: int = 0) -> t
     idx = rng.integers(0, len(g), (n, len(g)))
     means = s[idx].sum(1) / c[idx].sum(1)
     return float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))
+
+
+def theta_table(runs: list[str], edges: list[float], preds_dir: Path = OUT / "preds") -> pd.DataFrame:
+    """Error by label-θ bin on D0 test-all, from the saved per-drop predictions (θ_L and θ_R pooled as contact
+    points). One row per (training set, bin): signed (pred − label) and absolute error averaged over the set's
+    seeds (seed runs score the same drops in the same order), the sd over seeds of the signed error, and the
+    seed-0 signed error (the run that phase7_error_vs_theta.png draws)."""
+    rows = []
+    for base in dict.fromkeys(base_of(r) for r in runs):
+        seeds = [r for r in runs if base_of(r) == base]
+        parts = [pd.read_csv(preds_dir / f"{r}_test.csv") for r in seeds]
+        assert all((p["name"].values == parts[0]["name"].values).all() for p in parts), f"{base}: seeds differ"
+        th = np.r_[parts[0].theta_L, parts[0].theta_R]
+        se = np.array([np.r_[p.pred_L - p.theta_L, p.pred_R - p.theta_R] for p in parts])   # (seeds, points)
+        s0 = se[seeds.index(base)] if base in seeds else se[0]
+        groups = [(f"{a:g}-{b:g}", (th >= a) & (th < b)) for a, b in zip(edges[:-1], edges[1:])]
+        groups += [("<90", th < 90), (">=90", th >= 90), (">=120", th >= 120), ("all", np.isfinite(th))]
+        for name, m in groups:
+            k = int(m.sum())
+            rows.append({"run": base, "seeds": len(seeds), "bin": name, "n_points": k,
+                         "mean_signed": float(se[:, m].mean()) if k else np.nan,
+                         "mean_signed_sd": float(se[:, m].mean(1).std(ddof=1)) if k and len(seeds) > 1 else np.nan,
+                         "mean_abs": float(np.abs(se[:, m]).mean()) if k else np.nan,
+                         "mean_signed_seed0": float(s0[m].mean()) if k else np.nan})
+    return pd.DataFrame(rows)
 
 
 def summarize(e: pd.DataFrame) -> dict:
@@ -444,10 +470,19 @@ def main() -> None:
     ap.add_argument("--skip-fid", action="store_true")
     ap.add_argument("--fid-only", action="store_true", help="only FID/KID of the image sets → realism.csv (no models)")
     ap.add_argument("--reuse-fid", action="store_true", help="use an existing realism.csv instead of recomputing")
+    ap.add_argument("--theta-table", action="store_true",
+                    help="only the error-by-label-θ table from the saved test predictions (no model is run)")
     args = ap.parse_args()
     cfg = yaml.safe_load(args.config.read_text())
     FIG.mkdir(parents=True, exist_ok=True)
     (OUT / "preds").mkdir(parents=True, exist_ok=True)
+    if args.theta_table:
+        runs = sorted(p.parent.name for p in Path(cfg["runs_root"]).glob("*/best.pt")
+                      if (OUT / "preds" / f"{p.parent.name}_test.csv").exists())
+        tt = theta_table(runs, cfg["theta_bins"])
+        tt.to_csv(OUT / "signed_error_by_theta.csv", index=False)
+        print(tt[tt.bin.isin(["all", ">=120"])].round(2).to_string(index=False))
+        return
     if args.fid_only:                     # needs only the Phase 5 sets and the real images; no model, no labels used
         with torch.cuda.device(torch.device(args.device)):
             rt = realism(cfg)
@@ -507,6 +542,7 @@ def main() -> None:
                      "smooth_mae": ssm.get("mae", np.nan), "smooth_n": ssm["n"], "coverage_val": cov_v,
                      "coverage_test": cov_t})
         print(f"{name}: val {sv['mae']:.2f}  test {sp['mae']:.2f}  (coverage val {cov_v:.2f}, test {cov_t:.2f})", flush=True)
+    theta_table(runs, cfg["theta_bins"]).to_csv(OUT / "signed_error_by_theta.csv", index=False)
     tab = pd.DataFrame(rows)
     tab.to_csv(OUT / "results_table.csv", index=False)
     agg = aggregate(tab)
