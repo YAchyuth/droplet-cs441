@@ -1,0 +1,143 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Secant Contact Angle Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single lab-notebook column; instrument (drop) on top, sensitivity curve below, readouts as a gauge strip */
+:root{
+  --bg:#f6f7f8; --panel:#ffffff; --fg:#1b2127; --muted:#5d6872; --line:#d9dee3;
+  --water:#2f7fc8; --water-fill:rgba(47,127,200,.22); --substrate:#9aa3ab;
+  --angle:#b8731a; --dist:#c9502b;
+  --display:"Spectral",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12161a; --panel:#1a2026; --fg:#e4e8ec; --muted:#97a2ad; --line:#2c343c;
+  --water:#6aaeea; --water-fill:rgba(106,174,234,.22); --substrate:#5d6872;
+  --angle:#e3a14a; --dist:#ee8a63; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161a; --panel:#1a2026; --fg:#e4e8ec; --muted:#97a2ad; --line:#2c343c;
+  --water:#6aaeea; --water-fill:rgba(106,174,234,.22); --substrate:#5d6872;
+  --angle:#e3a14a; --dist:#ee8a63; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font-family:var(--display);font-weight:500;font-size:1.9rem;line-height:1.2;margin:0;text-wrap:balance}
+h2{font-size:.78rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.lede{color:var(--muted);margin:6px 0 0;max-width:62ch}
+.eq{font-family:var(--mono);color:var(--fg);white-space:nowrap}
+section.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+.ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.ctrl label{font-size:.9rem;color:var(--muted)}
+.ctrl input{flex:1;min-width:160px;accent-color:var(--water)}
+.ctrl output{font-family:var(--mono);font-weight:500;min-width:3.5em;text-align:right}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--body)}
+.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.gauge{background:var(--panel);padding:12px 14px}
+.gauge span{display:block;font-size:.8rem;color:var(--muted)}
+.gauge b{font-family:var(--mono);font-weight:500;font-size:1.45rem;font-variant-numeric:tabular-nums}
+.notes{color:var(--muted);font-size:.92rem;max-width:66ch}
+.notes p{margin:0 0 8px}
+</style>
+
+<main>
+  <header>
+    <h1>Secant contact angle explorer</h1>
+    <p class="lede">A sessile drop modeled as a circle of radius R cut by the substrate line at signed distance b from the center. The contact angle follows directly: <span class="eq">θ = arccos(b/R)</span>.</p>
+  </header>
+
+  <section class="panel" aria-label="Droplet geometry">
+    <div class="ctrl">
+      <label for="bs">Substrate position b/R</label>
+      <input type="range" id="bs" min="-0.95" max="0.95" step="0.01" value="0.35">
+      <output id="bsv" for="bs">0.35</output>
+    </div>
+    <svg viewBox="0 0 680 330" role="img" aria-labelledby="dt">
+      <title id="dt">Droplet as a circle cut by the substrate line, showing b, R and the contact angle θ</title>
+      <defs><clipPath id="above"><rect id="cliprect" x="0" y="0" width="680" height="200"/></clipPath></defs>
+      <rect id="sub" x="40" y="200" width="600" height="40" style="fill:var(--substrate);opacity:.3"/>
+      <circle cx="340" cy="170" r="120" fill="none" style="stroke:var(--muted)" stroke-width="1" stroke-dasharray="4 5"/>
+      <circle cx="340" cy="170" r="120" style="fill:var(--water-fill)" clip-path="url(#above)"/>
+      <circle cx="340" cy="170" r="120" fill="none" style="stroke:var(--water)" stroke-width="2" clip-path="url(#above)"/>
+      <line id="subline" x1="40" y1="200" x2="640" y2="200" style="stroke:var(--fg)" stroke-width="1.5"/>
+      <circle cx="340" cy="170" r="3" style="fill:var(--fg)"/>
+      <line id="bline" x1="340" y1="170" x2="340" y2="200" style="stroke:var(--dist)" stroke-width="2"/>
+      <line id="rline" x1="340" y1="170" x2="440" y2="200" style="stroke:var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+      <line id="tan" style="stroke:var(--angle)" stroke-width="2"/>
+      <path id="arc" fill="none" style="stroke:var(--angle)" stroke-width="1.5"/>
+      <circle id="cp" r="4" style="fill:var(--angle)"/>
+      <text id="tlab" style="fill:var(--angle);font-size:16px;font-weight:500">θ</text>
+      <text id="blab" style="fill:var(--dist);font-size:14px">b</text>
+      <text id="rlab" style="fill:var(--muted);font-size:14px">R</text>
+      <text x="46" y="300" style="fill:var(--muted);font-size:12px">substrate (secant line) · b &gt; 0 when the line is above the center</text>
+    </svg>
+  </section>
+
+  <div class="gauges" aria-live="polite">
+    <div class="gauge"><span>Contact angle θ</span><b id="o_t">69.5°</b></div>
+    <div class="gauge"><span>Chord / 2R</span><b id="o_c">0.94</b></div>
+    <div class="gauge"><span>Height / R</span><b id="o_h">0.65</b></div>
+    <div class="gauge"><span>Δθ if b is off by 1% of R</span><b id="o_s">0.61°</b></div>
+  </div>
+
+  <section class="panel" aria-label="Sensitivity curve">
+    <h2>Angle error from a 1%-of-R baseline error</h2>
+    <svg viewBox="0 0 680 280" role="img" aria-labelledby="ct">
+      <title id="ct">Δθ versus θ: a U-shaped curve, minimum about 0.57° at 90°, rising to about 3.3° at 10° and 170°</title>
+      <g id="grid"></g>
+      <path id="curve" fill="none" style="stroke:var(--water)" stroke-width="2"/>
+      <line id="mk" style="stroke:var(--angle)" stroke-width="1" stroke-dasharray="3 3"/>
+      <circle id="mkdot" r="5" style="fill:var(--angle)"/>
+      <text x="360" y="272" text-anchor="middle" style="fill:var(--muted);font-size:12px">true contact angle θ (degrees)</text>
+    </svg>
+  </section>
+
+  <div class="notes">
+    <p>Sensitivity: <span class="eq">Δθ ≈ Δb / (R·sin θ)</span>. The same small slip in the baseline costs about 0.6° near 90° but over 3° near 10° or 170°, because the drop surface meets the substrate at a shallow slant there.</p>
+    <p>Checks: b = R gives 0°, b = 0 gives 90°, b = −R gives 180°; (chord/2)² + b² = R². Rotating the whole image leaves θ unchanged. For dataset generation, sample θ uniformly and set b = R·cos θ.</p>
+  </div>
+</main>
+
+<script>
+const cx=340, cy=170, R=120, s=document.getElementById('bs');
+const $=id=>document.getElementById(id);
+const P={x0:60,x1:650,y0:30,y1:235,tmin:5,tmax:175,emax:4};
+const X=t=>P.x0+(t-P.tmin)/(P.tmax-P.tmin)*(P.x1-P.x0);
+const Y=e=>P.y1-Math.min(e,P.emax)/P.emax*(P.y1-P.y0);
+const err=t=>0.01/Math.sin(t*Math.PI/180)*180/Math.PI;
+(function chart(){
+  const ns='http://www.w3.org/2000/svg', g=$('grid');
+  const add=(tag,attrs,txt)=>{const e=document.createElementNS(ns,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;g.appendChild(e);};
+  for(let e=0;e<=4;e++){add('line',{x1:P.x0,x2:P.x1,y1:Y(e),y2:Y(e),style:'stroke:var(--line)'});add('text',{x:P.x0-8,y:Y(e)+4,'text-anchor':'end',style:'fill:var(--muted);font-size:12px'},e+'°');}
+  for(let t=10;t<=170;t+=20){add('text',{x:X(t),y:P.y1+18,'text-anchor':'middle',style:'fill:var(--muted);font-size:12px'},t);}
+  let d='';for(let t=P.tmin;t<=P.tmax;t+=1){const e=err(t);d+=(d?'L':'M')+X(t).toFixed(1)+' '+Y(e).toFixed(1);}
+  $('curve').setAttribute('d',d);
+})();
+function upd(){
+  const br=parseFloat(s.value), b=br*R, a=Math.sqrt(R*R-b*b), th=Math.acos(br), ys=cy-b, px=cx+a;
+  $('bsv').textContent=br.toFixed(2);
+  $('cliprect').setAttribute('height',Math.max(ys,0));
+  $('sub').setAttribute('y',ys);
+  $('subline').setAttribute('y1',ys);$('subline').setAttribute('y2',ys);
+  $('bline').setAttribute('y2',ys);
+  $('rline').setAttribute('x2',px);$('rline').setAttribute('y2',ys);
+  $('cp').setAttribute('cx',px);$('cp').setAttribute('cy',ys);
+  const L=90, tx=-br, ty=-a/R, t=$('tan');
+  t.setAttribute('x1',px-tx*L*.5);t.setAttribute('y1',ys-ty*L*.5);t.setAttribute('x2',px+tx*L);t.setAttribute('y2',ys+ty*L);
+  const r=30;$('arc').setAttribute('d',`M ${px-r} ${ys} A ${r} ${r} 0 0 1 ${px+r*tx} ${ys+r*ty}`);
+  const mid=Math.PI+th/2;$('tlab').setAttribute('x',px+46*Math.cos(mid)-5);$('tlab').setAttribute('y',ys+46*Math.sin(mid)+5);
+  $('blab').setAttribute('x',cx+8);$('blab').setAttribute('y',(cy+ys)/2+4);$('blab').style.opacity=Math.abs(b)<14?0:1;
+  $('rlab').setAttribute('x',(cx+px)/2+6);$('rlab').setAttribute('y',(cy+ys)/2-6);
+  const deg=th*180/Math.PI, e=err(deg);
+  $('o_t').textContent=deg.toFixed(1)+'°';
+  $('o_c').textContent=(a/R).toFixed(2);
+  $('o_h').textContent=((R-b)/R).toFixed(2);
+  $('o_s').textContent=e.toFixed(2)+'°';
+  $('mk').setAttribute('x1',X(deg));$('mk').setAttribute('x2',X(deg));$('mk').setAttribute('y1',P.y1);$('mk').setAttribute('y2',Y(e));
+  $('mkdot').setAttribute('cx',X(deg));$('mkdot').setAttribute('cy',Y(e));
+}
+s.addEventListener('input',upd);upd();
+</script>
+
+</body></html>
