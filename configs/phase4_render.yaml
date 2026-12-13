@@ -1,0 +1,19 @@
+# Phase 4 — render the Phase 3 conditions with SD 1.5 + fine-tuned ControlNet
+base_model: runwayml/stable-diffusion-v1-5
+contours: outputs/phase3/contours.parquet
+out_root: outputs/phase4
+seed_base: 1000000          # seed(id) = seed_base + int(id[1:]); identical across variants
+generation:
+  prompt: "photo of a water droplet on a surface, side view"      # = training caption (CLAUDE.md: fixed)
+  negative_prompt: "multiple droplets, extra droplets, cartoon, illustration, painting, 3d render, text, watermark, deformed, low quality"
+  steps: 25
+  guidance: 5.0
+  cond_scale: 1.0
+  batch_size: 8
+variants:
+  cn:                        # ControlNet only (Phase 2, step 1)
+    controlnet: outputs/phase2/controlnet/final
+  cn_lora:                   # + UNet LoRA for the droplet look (Phase 2, step 2) — ablation
+    controlnet: outputs/phase2/controlnet/final
+    lora: outputs/phase2/lora/final
+    lora_scale: 1.0
