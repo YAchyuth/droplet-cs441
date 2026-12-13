@@ -19,6 +19,8 @@ $PY -m src.phase0_env
 # Phase 1 — splits (inherited sample-level freeze) + mask-fitted real labels + audit figures + DATASETS.md
 $PY -m src.phase1_splits --config configs/phase1_data.yaml
 $CPU1 $PY -m src.phase1_audit --config configs/phase1_data.yaml
+# review check: nearest-train distance of every val / test sample (pretrained DINOv2, full frame 3; no choice uses it)
+$PY -m src.phase1c_split_similarity --config configs/phase1c_split_similarity.yaml --device cuda:0
 
 # Phase 2 — ControlNet on D0 train pairs, then UNet LoRA with the ControlNet frozen (ablation generator)
 $CPU1 $PY -m src.phase2_controlnet pairs --config configs/phase2_controlnet.yaml
@@ -85,7 +87,12 @@ v6 --name a_geom_all --train set:geom_only_8k
 $PY -m src.phase6_vit --summary
 
 # Phase 7 — evaluation on real D0 val/test (test reported once), FID/KID, ablations; Phase 8 — final figures + tables
-$PY -m src.phase7_eval --config configs/phase7_eval.yaml --device cuda:0
+$PY -m src.phase7_eval --config configs/phase7_eval.yaml --device cuda:0   # also writes signed_error_by_theta.csv
+# review check, post hoc (test scored a second time, no choice depends on it): crops from the U-Net box
+$PY -m src.phase7b_unet_bbox --config configs/phase7b_unet_bbox.yaml --device cuda:0
 $PY -m src.phase0_env                                                     # refresh the VRAM budget panel
 $PY -m src.phase8_report --config configs/phase8_report.yaml
+# results/ = tracked copies of the small tables (outputs/ is git-ignored; phase1c and phase7b copy their own)
+mkdir -p results
+cp outputs/phase7/*.csv outputs/phase5/selfcheck_*.csv outputs/phase5/selfcheck_*.json outputs/phase8/results_tables.md results/
 $PY -m pytest -q
