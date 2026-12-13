@@ -146,7 +146,8 @@ Self-check (Phase 5) and realism (Phase 7), from `outputs/phase8/results_tables.
 | diffusion + LoRA, unfiltered / filtered τ = 5° | 108.5 / 108.5 · 106.2 / 108.0 | 27.4 / 23.6 · 26.8 / 23.7 |
 
 More figures: ablations `final_22`, realism vs utility `final_23`, best/worst test overlays `final_24`/`final_25`,
-self-check `final_14`–`final_17`, renders `final_09`–`final_11`, compute timeline `final_26`.
+self-check `final_14`–`final_17`, renders `final_09`–`final_11`, compute timeline `final_26`, U-Net box check
+`final_29`/`final_30` (post hoc, below), split similarity `final_31`/`final_32` (Limitations).
 All numbers come from `outputs/phase7/results_by_trainset.csv`, `results_table.csv`, `comparisons.csv`,
 `realism.csv`, `signed_error_by_theta.csv`, `outputs/phase5/selfcheck_*_summary.json` and
 `selfcheck_*_by_theta.csv`. `outputs/` is not in the git repository; copies of these tables are in `results/`.
@@ -170,8 +171,8 @@ its manual box. That IoU only attaches the angle label; the crop (centre of the 
 224²) comes from the predicted box. The U-Net box is found for 285 of 293 val drops (97 %) and all 200 test
 drops (median box IoU 0.95). The 8 misses are one val sample whose manual box is offset sideways from the drop
 (164_1 … 164_5, IoU 0.46–0.47) and one flat drop the U-Net splits in pieces (432_1, _5, _6);
-see `figures/phase7/phase7b_bbox_examples.png`. MAE on the matched drops, manual box → U-Net box (difference,
-95 % bootstrap CI over sample ids; mean over 3 seeds):
+see `figures/final/final_30_unet_bbox_examples.png`. MAE on the matched drops, manual box → U-Net box
+(difference, 95 % bootstrap CI over sample ids; mean over 3 seeds):
 
 | training set | seeds | D0 val, reported (all 293) | D0 val (285 matched) | D0 test (60 of 60) | test-all (200 of 200) |
 |---|---:|---:|---:|---:|---:|
@@ -188,7 +189,7 @@ mask. The segmenter that finds the box is itself trained on D0 train masks, so t
 annotation of the scored image from the crop, not the real data behind the segmenter. All 35 runs:
 `results/phase7b_unet_bbox_runs.csv`; per training set: `results/phase7b_unet_bbox.csv`.
 
-![segmenter box vs manual box](figures/phase7/phase7b_bbox_effect.png)
+![segmenter box vs manual box](figures/final/final_29_unet_bbox_effect.png)
 
 
 ## What was built (one paragraph per phase)
@@ -266,14 +267,14 @@ classical pipeline "U-Net mask + geometric fit" with no learning.
   photographed in the same session or on the same substrate or setup, train and test share setups and the test
   is easier than a session-independent split would be. A split-similarity check (Phase 1c: pretrained
   DINOv2-S CLS of the full frame 3 of every sample, the slot of the delivered test frames;
-  `results/phase1c_split_similarity.csv`, `figures/phase1/phase1c_nn_distance.png`) finds test samples no closer
-  to their nearest train sample than val samples (median cosine distance 0.162 vs 0.164, difference −0.002,
-  95 % CI [−0.043, +0.024]), so there is no evidence that test is easier than val through extra leakage. But
-  neighbouring ids do look alike: for 85 % of test samples (81 % of val) the nearest train sample is within
-  10 ids, against 3 % expected by chance, and such pairs show the same substrate and often the same backdrop
-  (`figures/phase1/phase1c_nn_examples.png`). Val and test are interleaved with train in the same way, so both
-  probably overstate accuracy on a new session or setup. Sessions themselves are unrecorded; we do not claim
-  independence.
+  `results/phase1c_split_similarity.csv`, `figures/final/final_31_split_nn_distance.png`) finds test samples
+  no closer to their nearest train sample than val samples (median cosine distance 0.162 vs 0.164, difference
+  −0.002, 95 % CI [−0.043, +0.024]), so there is no evidence that test is easier than val through extra
+  leakage. But neighbouring ids do look alike: for 85 % of test samples (81 % of val) the nearest train sample
+  is within 10 ids, against 3 % expected by chance, and such pairs show the same substrate and often the same
+  backdrop (`figures/final/final_32_split_nn_examples.png`). Val and test are interleaved with train in the
+  same way, so both probably overstate accuracy on a new session or setup. Sessions themselves are unrecorded;
+  we do not claim independence.
 - **Only drops with a reliable label are scored** (`label_ok`: both sides valid and stable). Drops touching the
   image border, very small arcs and unstable fits are excluded from val and test, which removes some of the
   hardest cases.

@@ -454,3 +454,15 @@ new session or setup. Independence is not claimed (README limitation updated).
 tests/test_review_checks.py: box IoU, component rule, label matching, crop rule = real_table, nearest neighbour with
 self-exclusion, chance share, frame-slot rule.
 **Next:** full pytest, commit, push.
+
+## 2026-12-13 10:36 — Review-check figures added to figures/final
+**Did:** configs/phase8_report.yaml copies four more figures: figures/phase7/phase7b_bbox_effect.png →
+final_29_unet_bbox_effect.png, phase7b_bbox_examples.png → final_30_unet_bbox_examples.png,
+figures/phase1/phase1c_nn_distance.png → final_31_split_nn_distance.png, phase1c_nn_examples.png →
+final_32_split_nn_examples.png. New timeline rule skips the phase1c_/phase7b_ logs: phase1c_split_similarity.log
+would otherwise match `^phase[13]` → cpu (wrong lane, it ran on cuda:0) and stretch the Dec 12 axis into Dec 13;
+phase7b matched no rule and was already skipped. Re-ran `python -m src.phase8_report`: 32 final figures; the
+other 28, the compute timeline and results_tables.md are byte-identical to the committed versions.
+README: the Phase 7b / 1c figure links now point at the figures/final copies (robustness section, interleaved-split
+limitation), "More figures" lists final_29–final_32; wording unchanged apart from line wrapping. No number changed.
+**Next:** commit, push.

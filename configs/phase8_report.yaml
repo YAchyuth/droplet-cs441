@@ -45,11 +45,16 @@ copy:                               # source → name in figures/final/ (final_0
   figures/phase8/phase8_compute_timeline.png: final_26_compute_timeline.png
   figures/phase0/phase0_environment_card.png: final_27_environment_card.png
   figures/phase7/phase7_paired_differences.png: final_28_paired_differences.png
+  figures/phase7/phase7b_bbox_effect.png: final_29_unet_bbox_effect.png          # review check (post hoc)
+  figures/phase7/phase7b_bbox_examples.png: final_30_unet_bbox_examples.png
+  figures/phase1/phase1c_nn_distance.png: final_31_split_nn_distance.png          # review check
+  figures/phase1/phase1c_nn_examples.png: final_32_split_nn_examples.png
 logs_dir: outputs/logs
 timeline:                           # Gantt of outputs/logs/*.log; the logs do not record the device, so these
   lanes: ["cuda:0", "cuda:1", "cpu"]   # ordered rules (first match wins) follow the commands in WORKLOG.md / run_all.sh
   devices:
     - ["^(q[A-Z]_|queue_|pytest|phase7_smoke)", skip]
+    - ["^(phase1c_|phase7b_)", skip]   # review checks, run the next day after the pipeline (would stretch the axis)
     - ["figures$", skip]
     - ["^phase6_e_real$", "cuda:1"]
     - ["^phase6_(bl_|n2000|n_all|a_geom_all)", "cuda:1"]
