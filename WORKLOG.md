@@ -484,3 +484,7 @@ is below the line, θ < 90°) matches CLAUDE.md §3. No number changed.
 **Did:** Old README (375 lines) moved unchanged to `docs/FULL_RESULTS.md` (image/link paths adjusted, pointer line added at top). New short `README.md`: title block, links, pipeline figure, abstract, contributions, method (with explorer GIF), main results table, findings, limitations, reproduce, repository, acknowledgments, BibTeX. All numbers copied from the old README; no results, splits, labels or checkpoints changed.
 **Problems:** none. Video/PDF links not added yet (not available).
 **Next:** add report PDF and video links when they exist.
+
+## 2026-12-13 19:45 — Video link added
+**Did:** Added the unlisted YouTube video link (https://youtu.be/f65_niIbdOM) to the README badges. Page opens without sign-in; YouTube was still processing it at 19:39.
+**Next:** report PDF link once exported.

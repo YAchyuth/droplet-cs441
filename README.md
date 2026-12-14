@@ -7,6 +7,7 @@ CS 441 Applied Machine Learning, Final Project, Fall 2026
 </p>
 
 <p align="center">
+<a href="https://youtu.be/f65_niIbdOM"><img src="https://img.shields.io/badge/Video-YouTube-red" alt="Video"></a>
 <a href="docs/FULL_RESULTS.md"><img src="https://img.shields.io/badge/Full%20results-docs-blue" alt="Full results"></a>
 <a href="https://yachyuth.github.io/secant_explorer.html"><img src="https://img.shields.io/badge/Live%20demo-secant%20explorer-green" alt="Live demo"></a>
 <a href="data/DATASETS.md"><img src="https://img.shields.io/badge/Data-card-orange" alt="Data card"></a>
