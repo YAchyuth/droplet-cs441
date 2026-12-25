@@ -1,4 +1,4 @@
-r"""Conditioning maps from an exact contour (Phase 3).
+r"""Conditioning maps from an exact contour.
 
 Every map is rasterised from a distance field evaluated at pixel centers, so all
 maps share one sub-pixel geometry and anti-alias the same way::
@@ -89,7 +89,7 @@ def mirror(pts: np.ndarray, origin: np.ndarray, alpha_deg: float) -> np.ndarray:
 
 def make_conditioning(contour: np.ndarray, meta: dict, cfg: dict, *, needle: bool = False,
                       fig_path: Path | str | None = None) -> ConditioningMaps:
-    """All conditioning maps for one drop. ``cfg`` = the `conditioning` block of the Phase 3 config."""
+    """All conditioning maps for one drop. ``cfg`` = the `conditioning` block of the config."""
     W, H = meta["image_W"], meta["image_H"]
     q = pixel_centers(W, H)
     step, band, w = cfg["resample_step_px"], cfg["band_px"], cfg["edge_width_px"]
@@ -126,7 +126,7 @@ def make_conditioning(contour: np.ndarray, meta: dict, cfg: dict, *, needle: boo
 
 
 def mask_boundary_error(mask: np.ndarray, contour: np.ndarray, *, step: float = 0.02) -> float:
-    """Max distance (px) from the mask's 0.5 iso-line to the true contour (PLAN Phase 3 check)."""
+    """Max distance (px) from the mask's 0.5 iso-line to the true contour."""
     from skimage.measure import find_contours
 
     H = mask.shape[0]

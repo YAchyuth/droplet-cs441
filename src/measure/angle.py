@@ -1,4 +1,4 @@
-r"""Measure θ̂_L, θ̂_R on an image — the instrument used by every later phase.
+r"""Measure θ̂_L, θ̂_R on an image. Used for the self-check and the evaluation.
 
     image ──► baseline ──────────► drop soft mask ──► sub-pixel contour ──► local-circle tangents
               (from the image,      (segment.py,      (data/mask_fit: the same fitter that
@@ -12,10 +12,10 @@ r"""Measure θ̂_L, θ̂_R on an image — the instrument used by every later ph
              │ ═════●══════════════●═══════ │   red   = true contour (when known)
              └──────────────────────────────┘
 
-    Δθ ≈ κ_c · Δb / sin θ  (WORKFLOW §4): a baseline error Δb shows up as an angle error
+    Δθ ≈ κ_c · Δb / sin θ: a baseline error Δb shows up as an angle error
     that grows near 0° and 180°, so the baseline is located to sub-pixel precision.
 
-    Per side, hybrid fit (tuned on synthetic B0 only, Phase 4 log):
+    Per side, hybrid fit (tuned on synthetic renders only):
         local circle (lowest local_frac of the arc) → θ_c
         θ_c ≤ switch_deg : keep θ_c            (stable on short, flat arcs)
         θ_c >  switch_deg : conic on the whole side arc, tangent at the baseline

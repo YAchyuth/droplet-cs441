@@ -119,7 +119,7 @@ def sample_drop(rng: np.random.Generator, cfg: dict, sample_id: str, seed: list[
     m = cfg["margin_px"]
     shape = draw_shape(rng, cfg)
     w_lo, w_hi = (f * W for f in cfg["base_width_frac"])
-    logn = cfg.get("base_width_lognormal")  # {median, sigma}: D0-matched sizes (Phase 5)
+    logn = cfg.get("base_width_lognormal")  # {median, sigma}: D0-matched sizes
     shrink = 1.0
     for _ in range(cfg["max_tries"]):
         if logn:

@@ -1,95 +1,90 @@
-# DATASETS.md — real data used in this project (Phase 1)
+# Data card
 
-All real data is **D0**: the user's own side-view photos of sessile drops with hand-drawn silhouette masks
-(`dataset/`, a copy of `/home/aky3/ViT/Droplet/dataset`). No other dataset was available, so every role in
-CLAUDE.md §2 maps to a disjoint subset of D0 (decided autonomously on 2026-12-12; the user asked for no stops).
+All real data in this project is D0: our own side-view photos of sessile drops with hand-drawn silhouette masks. The photos
+and masks are private. This repository contains only the split lists and the fitted angle labels. Do not redistribute the
+photos.
 
-## 1. Role table (CLAUDE.md §2, filled)
+## Use in this project
 
-| Role | Name | Path | Has images | Has masks/contours | Has angle labels | Notes |
-|---|---|---|---|---|---|---|
-| Generator training | D0 train | `data/splits/d0_train.csv` → `dataset/` | yes (3894 frames) | yes (silhouettes) | no need | 526 samples; mostly water, a few coloured liquids (e.g. 429_3) |
-| FID reference (real) | D0 val + D0 test | `data/splits/d0_{val,test}.csv` | yes (424 + 189 frames) | yes | yes (mask_fit) | never used to train the generator |
-| ViT validation (real) | D0 val, `label_ok` drops | `data/labels/real_drops.csv` (`split == val`) | yes | yes | yes, **mask_fit** | 293 drops / 262 frames / 48 samples; model + threshold selection only |
-| ViT test (real, held out) | D0 test, `label_ok` drops | `data/labels/real_drops.csv` (`split == test`) | yes | yes | yes, **mask_fit** | primary: drops in the 66 delivered `test/` frames (`in_delivered_test`): **60 drops / 57 samples**; secondary: all 189 test frames: 200 drops / 58 samples. Never used in any training |
-| Hardest test (own data) | D0 test, porous-tagged | `data/labels/test_substrate_tags.csv` | yes | yes | yes, **mask_fit** | 19 porous (concrete/mortar) samples: 127 label_ok drops (17 in delivered frames). Label source is the same mask fit — not independent (see §4) |
+| Use | Data | Size | Labels |
+|---|---|---|---|
+| Generator and segmenter training | D0 train, `data/splits/d0_train.csv` | 3,894 frames, 526 samples | masks |
+| FID and KID reference | D0 validation and test | 424 + 189 frames | none needed |
+| Model and threshold selection | D0 validation, drops with `label_ok` | 293 drops, 262 frames, 48 samples | fitted from masks |
+| Test, primary | D0 test, `label_ok` drops in the original `test/` folder | 60 drops, 57 samples | fitted from masks |
+| Test, all | D0 test, all `label_ok` drops | 200 drops, 58 samples | fitted from masks |
+| Test, porous surfaces | D0 test samples tagged porous in `data/labels/test_substrate_tags.csv` | 127 drops, 19 samples | fitted from masks |
 
-## 2. Content
+The test set is never used for training.
 
-- **4655 frames** (delivered: `train/` 4589, `test/` 66), all **448 × 448 RGB JPEG**; masks are 448 × 448
-  **JPEG** grayscale (lossy → thresholded at 127; the sub-pixel contour is the 127 iso-line).
-- **650 sample ids.** File name `<sample>_<frame>` (frame 1–6 = the *same drop* photographed in front of 6
-  different backdrop displays) or `<sample>_<frame>n_<L|R>` (L/R crops of a wider frame, ids 521–650, mostly
-  concrete/mortar). Frames of one sample share the drop geometry → **splits are by sample id**.
-- Drops per kept frame: 1 drop 2846, 2 drops 851, 3 drops 647, 4 drops 143, 5 drops 20 → labels are **per drop**.
-- 7309 drops in all frames (7161 in kept frames). Label_ok drops: bounding box width median 133 px,
-  height median 58 px (at 448²). Substrate tilt |α| median 1.0°.
-- Substrates: concrete/mortar, metal, glass, plastic plates, wood, textiles, foams; backdrops are blurred
-  colourful prints/screens. Front-lit, transparent drops refracting the backdrop (not shadowgraphs).
-- **License:** the user's own data (private; no public license). Do not redistribute.
+## Content
 
-## 3. Splits (frozen, `data/splits/`, SHA-256 in `SHA256SUMS`)
+- 4,655 frames (4,589 in `train/`, 66 in `test/`), 448 × 448 RGB JPEG. The masks are 448 × 448 grayscale JPEG, thresholded
+  at 127.
+- 650 sample ids. A file is named `<sample>_<frame>`, where frames 1 to 6 show the same drop in front of six different
+  backdrops, or `<sample>_<frame>n_<L|R>` for the left and right crops of a wider frame (ids 521 to 650, mostly concrete
+  and mortar). Frames of one sample share the drop, so the splits are by sample id.
+- 7,309 drops, of which 7,161 are in kept frames. Kept frames show one drop (2,846), two (851), three (647), four (143) or
+  five (20).
+- Drops with `label_ok` have a median bounding box of 133 × 58 px. The median substrate tilt is 1.0°.
+- Substrates are concrete, mortar, metal, glass, plastic, wood, textile and foam. Backdrops are blurred colourful prints or
+  screens. The drops are transparent and lit from the front, so these are not shadowgraphs. A few drops are coloured liquids
+  (for example 429_3).
 
-Inherited unchanged from the user-approved freeze of 2026-10-27 (`/home/aky3/droplet`), paths rewritten to
-`dataset/` by `python -m src.phase1_splits`.
+## Splits
 
-| split | samples | frames kept | frames excluded | drops (kept frames) | label_ok drops | label_ok samples |
-|---|---|---|---|---|---|---|
-| train | 526 | 3894 | 126 | 6182 | 3474 | 480 |
-| val | 58 | 424 | 20 | 634 | 293 | 48 |
-| test | 66 assigned (65 with kept frames) | 189 | 2 | 345 | 200 (60 in delivered `test/` frames) | 58 (57) |
+The splits were frozen on 2026-10-27. `python -m src.make_splits` writes the lists and `data/splits/SHA256SUMS`.
 
-- **test** = every sample id with an image in the delivered `test/` folder (66 ids), *with all their frames*.
-- **val** = 10 % of the remaining sample ids, stratified by family (plain / n-series), seed 0. **train** = rest.
-- **Leakage in the delivered folders, and how it is handled:** 11 sample ids (48, 521, 541, 551, 561, 571, 581,
-  591, 601, 611, 631) have frames in both delivered folders (same physical drops, other backdrops/crops).
-  All 125 train-folder frames of these ids are assigned to **test**, so nothing of a test drop is ever trained on.
-- **Exclusions (148 frames, never used anywhere):** 80 `mask_misaligned` (frame IoU vs the sample's majority
-  mask < 0.90 — the mask belongs to another drop position), 66 `duplicate_image` (every member of a
-  byte-identical image group: the image/mask pairing cannot be trusted), 2 manual (`train/48_1` mask tail along
-  the substrate; `test/211_3` mask shifted off the drop).
-- Kept frames by family: train 3030 plain / 864 n; val 328 / 96; test 69 / 120.
+| Split | Samples | Frames kept | Frames excluded | Drops in kept frames | `label_ok` drops | `label_ok` samples |
+|---|---:|---:|---:|---:|---:|---:|
+| train | 526 | 3,894 | 126 | 6,182 | 3,474 | 480 |
+| validation | 58 | 424 | 20 | 634 | 293 | 48 |
+| test | 66 (65 with kept frames) | 189 | 2 | 345 | 200 (60 in the original `test/` folder) | 58 (57) |
 
-## 4. Angle labels (`data/labels/real_drops.csv`, `gt_source = mask_fit`)
+- **Test** is every sample id with an image in the original `test/` folder, with all frames of those ids. Validation is 10%
+  of the other ids, stratified by file-name family, with seed 0. Training is the rest.
+- **Leakage.** Eleven sample ids (48, 521, 541, 551, 561, 571, 581, 591, 601, 611, 631) have frames in both original folders.
+  Their 125 training-folder frames are assigned to test, so no test drop is ever trained on.
+- **Excluded frames (148).** 80 have a mask that belongs to another drop position (frame IoU below 0.90 against the sample's
+  majority mask), 66 belong to groups of byte-identical images, so their masks cannot be trusted, and 2 were excluded by
+  inspection (`train/48_1`, `test/211_3`).
 
-- Produced by `python -m src.phase1_audit` with the instrument in `src/measure/mask_fit.py`
-  (settings: `configs/phase1_data.yaml → mask_fit`): sub-pixel mask contour → baseline (longest straight run,
-  tilt ±15°) → per side, a **local circle** on the lowest 50 % of the side arc → θ = arccos(b / R).
-  A side is invalid if its arc touches the image border (1820 sides) or the circle misses the baseline (14);
-  confident if |θ − θ(half window)| ≤ 4° and RMS ≤ 1 px. **label_ok** = both sides valid + confident and frame
-  not excluded.
-- Valid sides 12760 / 14618 (87.3 %), confident 10478 (82.1 % of valid). label_ok drops: 3967.
-- θ of label_ok drops (both sides pooled): **median 81.3°, p5 34.2°, p95 149.5°**
-  (train 81.1°, val 75.5°, test 85.0°). |θ_L − θ_R| median 2.3°.
-- Instrument check on synthetic anti-aliased caps (tests/test_angle_edge_cases.py, test_mask_fit.py):
-  error +0.00/+0.02° at θ = 10° (13 px tall), ±0.03° at 90°, −0.3° at 170°; ≤ 1° over 30–150° with tilt.
-- Regression: identical to the 2026-10-27 run (7309 / 7309 drops matched, max |Δθ| = 3e-14°).
+## Angle labels
 
-### ⚠ Label source and circularity (CLAUDE.md §2)
+`python -m src.label_real_drops` writes `data/labels/real_drops.csv` with the method in `src/measure/mask_fit.py` and the
+settings in `configs/data.yaml`:
 
-- **No instrument-measured (goniometer) angles exist for D0.** Every real label is **fitted from a manual mask**.
-  The final real-test MAE therefore measures agreement with *mask-fit angles*, not with true contact angles.
-- The Phase 5 self-check measures generated images with the same fitting code (its side-circle variant with
-  the analytic substrate line given, on segmenter masks — chosen in Phase 5a because re-fitting the baseline
-  on segmenter masks is too noisy), and the segmenter is trained on the same kind of masks → the filter and
-  the test labels share one family of instruments and one annotation style.
-  What the test **can** show: whether a model trained only on synthetic images reproduces the mask-fit
-  geometry of real drops. What it **cannot** show: absolute accuracy vs a goniometer, or bias common to the
-  mask annotation and the fitter (e.g. the annotators' contact-point placement, gravity-flattened drops).
-- The "hardest test" (porous) set uses the same mask-fit labels, so it is equally circular; its value is the
-  substrate shift (rough, pinned contact lines), not an independent label source.
+1. Take the sub-pixel mask contour.
+2. Fit the baseline to its longest straight run (tilt up to ±15°).
+3. Fit a circle to the lowest 50% of each side and compute θ = arccos(b/R).
 
-## 5. Hardest test: porous / mortar samples (`data/labels/test_substrate_tags.csv`)
+A side is invalid if its arc touches the image border (1,820 sides) or the circle misses the baseline (14 sides). It is
+stable if halving the fitting window changes θ by at most 4° and the RMS residual is at most 1 px. `label_ok` means both
+sides are valid and stable and the frame is not excluded.
 
-Tagged by eye from `figures/phase1/phase1_test_porous_sheet_{1,2,3}.png` (one delivered frame per test
-sample): **porous** = concrete / mortar / cementitious / porous mineral; **smooth** = everything else
-(metal, glass, plastic, painted, wood, textile, foam). 19 porous / 47 smooth samples; 14 tags are marked
-*uncertain* in the `note` column (mainly fine-grained grey blocks 11/21/31/48/51 and foams/boards).
-Porous substrates also occur in D0 train, so the generator has seen porous *scenes*, just never these samples.
+- Valid sides: 12,760 of 14,618 (87.3%). Stable sides: 10,478 (82.1% of the valid ones). `label_ok` drops: 3,967.
+- θ over `label_ok` drops, both sides: median 81.3°, 5th percentile 34.2°, 95th percentile 149.5°. The medians are 81.1° for
+  train, 75.5° for validation and 85.0° for test. The median |θ_L − θ_R| is 2.3°.
+- On synthetic caps the method is within 0.02° at θ = 10°, 0.03° at 90° and 0.3° at 170°, and within 1° from 30° to 150° with
+  tilt.
 
-## 6. Known issues
+### What the labels can and cannot show
 
-- A few drops are coloured liquids (yellow/orange, e.g. 429_3), not water. Kept (no reliable filter).
-- Single-frame test samples (most delivered `test/` frames) could not be checked for misaligned masks by frame
-  consistency; all 191 test frames were hand-reviewed on 2026-10-27 (2 excluded).
-- Masks are lossy JPEGs; the 127 iso-line is used as the silhouette boundary everywhere.
+No instrument-measured (goniometer) angles exist for these photos. Every real label is fitted from a hand-drawn mask, so a
+test error measures agreement with mask-fitted angles. The self-check measures the renders with the same family of fits and a
+segmenter trained on the same masks. An error shared by the masks and the fit, such as the placement of contact points or the
+flattening of large drops by gravity, would not be visible. The porous test set uses the same labels, so it tests a change of
+surface and not an independent label source.
+
+## Porous and smooth surfaces
+
+Each test sample was tagged from one frame (`figures/data/test_porous_sheet_{1,2,3}.png`). Porous means concrete, mortar or
+another porous mineral. Smooth is everything else. There are 19 porous and 47 smooth samples, and 14 tags are marked uncertain
+in the `note` column, mainly fine-grained grey blocks (11, 21, 31, 48, 51), foams and boards. Porous surfaces also occur in the
+training split.
+
+## Known issues
+
+- Most samples in the original `test/` folder have a single frame, so their masks could not be compared across frames. All
+  191 test frames were inspected, and 2 were excluded.
+- The masks are lossy JPEGs. The contour at gray level 127 is used as the boundary throughout.

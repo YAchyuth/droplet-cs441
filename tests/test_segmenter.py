@@ -1,10 +1,12 @@
-r"""Segmenter (Phase 5a instrument): model shapes, loss, split guard, angle-matching helpers.
+r"""Segmenter: model shapes, loss, split guard, angle-matching helpers.
 
     synthetic cap mask (θ known)            fit_mask ──► θ (fitted baseline)
          .-''-.                             fit_known_baseline(own line) ──► identical θ
         /      \                            fit_known_baseline(true line) ──► θ within 2°
     ───●────────●───  row y_b
 """
+
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -14,11 +16,11 @@ import yaml
 from src.data.splits import SPLITS_DIR, SplitLeakError
 from src.geometry import to_image_coords
 from src.measure.mask_fit import fit_mask
-from src.phase5_segmenter import bbox_iou, fit_known_baseline, match_drops
+from src.train_segmenter import bbox_iou, fit_known_baseline, match_drops
 from src.train.losses import bce_dice
 from src.train.seg_model import UNet, predict_soft
 
-FIT_CFG = yaml.safe_load(open("configs/phase1_data.yaml"))["mask_fit"]
+FIT_CFG = yaml.safe_load(open("configs/data.yaml"))["mask_fit"]
 
 
 def cap_mask(theta_deg: float, R: float = 60.0, size: int = 448, yb: float = 300.0, cx: float = 224.0,
@@ -51,6 +53,12 @@ def test_segmenter_training_cannot_read_test():
 
     with pytest.raises(SplitLeakError):
         D0SegDataset("test", "train", crop=384, augment=True, d0_root="dataset")
+
+
+@pytest.mark.skipif(not Path("dataset/train/images").exists(), reason="the private photos are not here")
+def test_segmenter_training_sample():
+    from src.train.datasets import D0SegDataset
+
     ds = D0SegDataset("train", "train", crop=384, augment=True, d0_root="dataset")
     x, y = ds[0]
     assert x.shape == (3, 384, 384) and x.dtype == torch.uint8 and y.shape == (1, 384, 384)

@@ -1,4 +1,4 @@
-r"""Data loaders and audits (D0 = the user's drops). Image coordinates (y down) live here only.
+r"""Data loaders and audits (D0 = our own droplet photos). Image coordinates (y down) live here only.
 
     dataset/{train,test}/images/<sample>_<frame>.jpg ─┐
     dataset/{train,test}/masks/<sample>_<frame>.jpg  ─┼─► d0.py (parse names, load) ─► splits.py (by sample id)

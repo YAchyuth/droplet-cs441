@@ -1,0 +1,18 @@
+# UNet LoRA on top of the frozen step-1 ControlNet (used for the with/without-LoRA ablation)
+base_model: runwayml/stable-diffusion-v1-5
+controlnet: outputs/generator/controlnet/final
+pairs_dir: outputs/generator/pairs
+out_dir: outputs/generator/lora
+caption: "photo of a water droplet on a surface, side view"
+negative_prompt: "multiple droplets, extra droplets, cartoon, illustration, painting, 3d render, text, watermark, deformed, low quality"
+train:
+  rank: 16
+  batch_size: 8
+  lr: 1.0e-4
+  max_steps: 1500
+  warmup_steps: 50
+  caption_dropout: 0.05
+  gradient_checkpointing: true
+  checkpoint_every: 500
+  sample_every: 500
+device: cuda:0

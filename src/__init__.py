@@ -1,6 +1,6 @@
-"""dropca — synthetic droplet images with exact contact angles.
+"""Synthetic droplet images with exact contact angles.
 
-Pipeline (PLAN.md §2):
+Pipeline:
 
     geometry ─► conditioning ─► ControlNet render ─► self-check ─► estimator ─► eval
 """

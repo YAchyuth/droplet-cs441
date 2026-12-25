@@ -1,4 +1,4 @@
-"""Image overlays (image coords, y down). Colors per WORKFLOW §3b.
+"""Image overlays (image coords, y down). Colors are defined in viz/__init__.py.
 
     mask_fit_overlay:
     ┌───────────────────────────┐

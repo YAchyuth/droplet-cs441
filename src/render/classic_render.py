@@ -1,4 +1,4 @@
-"""Classic shadowgraph renderer — baseline B0 (no diffusion).
+"""Classic shadowgraph renderer, used for the silhouette baseline (no diffusion).
 
 A back-lit goniometer image built only from the conditioning maps, so θ is exact::
 

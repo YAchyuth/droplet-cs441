@@ -10,7 +10,6 @@ cuda-pathfinder==1.6.0
 cuda-toolkit==12.8.1
 cycler==0.12.1
 diffusers==0.40.0
-# Editable Git install with no remote (droplet==0.1.0)
 et_xmlfile==2.0.0
 filelock==3.32.3
 fonttools==4.66.1

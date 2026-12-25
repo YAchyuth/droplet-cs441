@@ -1,4 +1,4 @@
-"""Summary plots (histograms, bar counts). Styling shared across phases.
+"""Summary plots (histograms, bar counts).
 
     counts │  ▇
            │  ▇ ▇          every plot: axis labels, units (degrees / px), a title,
@@ -40,7 +40,7 @@ def _hist_by_family(ax: plt.Axes, df: pd.DataFrame, col: str, bins: np.ndarray, 
 
 
 def d0_dataset_stats(df: pd.DataFrame, fig_path: Path | str) -> Path:
-    """2×3 panel of D0 audit statistics. ``df`` is the p1 audit table."""
+    """2×3 panel of D0 audit statistics. ``df`` is the per-drop audit table."""
     families = sorted(df.family.unique(), key=lambda f: f != "plain")
     fig, axes = plt.subplots(2, 3, figsize=(15, 8.5))
 

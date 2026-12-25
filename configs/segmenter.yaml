@@ -1,0 +1,21 @@
+# U-Net drop segmenter (the self-check instrument), trained on D0 train only
+d0_root: dataset
+data_config: configs/data.yaml     # its `mask_fit` block is the mask → θ instrument
+out_dir: outputs/self_check/segmenter
+model:
+  base: 32
+  depth: 4
+train:
+  crop: 384
+  batch_size: 16
+  epochs: 40
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  workers: 8
+eval:
+  resolutions: [448, 512]   # 448 = native D0; 512 = generator canvas (scale-robustness check)
+  match_iou: 0.5            # GT drop ↔ predicted drop if bbox IoU ≥ this
+  kb_band_px: 5.0           # known-baseline variant: ignore contour points within this of the line (px at 448²)
+  theta_bins: [0, 30, 60, 90, 120, 150, 180]
+device: cuda:0
+seed: 0

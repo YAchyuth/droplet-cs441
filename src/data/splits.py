@@ -14,7 +14,7 @@
     ─────────    ─────────────────────
     train        train, val            ┐ "training purposes": anything that
     finetune     train, val            │ fits weights, tunes τ, or picks
-    threshold    train, val            │ a model (WORKFLOW §5)
+    threshold    train, val            │ a model
     select       train, val            ┘
     eval         train, val, test, d0m
 

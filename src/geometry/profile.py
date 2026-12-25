@@ -1,4 +1,4 @@
-"""Common drop-profile type returned by every family (circle, two_arc, ellipse, parabola).
+r"""Common drop-profile type returned by every family (circle, two_arc, ellipse, parabola).
 
 Profile frame (math coords, y up, px): substrate is y = 0, contact-line midpoint at x = 0::
 

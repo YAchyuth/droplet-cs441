@@ -21,7 +21,7 @@
 The 0.5 iso-line of the result is the drop–air boundary; its flat bottom is the cut line,
 NOT the baseline. angle.py intersects the fitted arcs with the real baseline instead.
 Only valid for back-lit images (dark drop on a bright background). Front-lit D0 photos
-need the learned segmenter (Phase 7).
+need the learned segmenter.
 """
 
 from __future__ import annotations

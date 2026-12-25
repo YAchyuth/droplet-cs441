@@ -1,4 +1,4 @@
-"""Secant-circle (spherical cap) droplet profile.
+r"""Secant-circle (spherical cap) droplet profile.
 
           apex
            .-'''-.

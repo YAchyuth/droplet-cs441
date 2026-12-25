@@ -1,6 +1,6 @@
 """Figures. The only place (with loaders) that works in image coordinates.
 
-Overlay colors (WORKFLOW.md §3b): true/GT contour red, detected contour cyan,
+Overlay colors: true or ground-truth contour red, detected contour cyan,
 baseline yellow, tangents white dashed. Chart series use SERIES in fixed order.
 """
 

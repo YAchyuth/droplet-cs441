@@ -20,7 +20,7 @@ On-disk layout and file naming::
     └────────────┘      └────────────┘
 
 The folder `train`/`test` is the original split as delivered; it is recorded
-as `src_split` and is **not** the frozen project split (that is made in Phase 1
+as `src_split` and is **not** the frozen project split (that is made in make_splits.py
 and lives in data/splits/).
 """
 

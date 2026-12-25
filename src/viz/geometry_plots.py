@@ -4,7 +4,7 @@
     │ θ_L 40.0°  θ_R 110.0°     │   yellow       = substrate (baseline)
     │        .-''''-.           │   white dashed = analytic tangents at the contacts
     │   ╲  .'        '.  ╱      │   white arcs   = the angle θ, measured through the liquid
-    │ ═══●◜════════════◝●═════  │   dark panel so the WORKFLOW overlay colors stay legible
+    │ ═══●◜════════════◝●═════  │   dark panel so the overlay colors stay legible
     └───────────────────────────┘
 """
 

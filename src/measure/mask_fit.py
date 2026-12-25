@@ -10,7 +10,7 @@ One grayscale JPEG mask can hold several drops. Per drop (connected component)::
                                                           ├─ parametric x(s),y(s) → θ_poly (reference)
                                                           └─ whole circle → θ_whole (reference)
 
-    Why local and not circle (WORKLOG 2026-10-27): on real D0 drops θ_circle
+    Why local and not circle : on real D0 drops θ_circle
     reads 4–6° low above ~105° for large drops (gravity flattening); the local
     tangent measures the angle at the contact point itself.
 

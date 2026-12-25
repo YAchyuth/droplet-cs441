@@ -10,7 +10,7 @@ All functions here take points already rotated into the baseline frame::
           CP_L                CP_R
 
 Circle (per side or whole arc), center (x_c, y_c), radius R:
-    b = 0 - y_c                θ = arccos(b / R)       (WORKFLOW §4)
+    b = 0 - y_c                θ = arccos(b / R)
     a = sqrt(R² - b²)          CP_L = x_c - a,  CP_R = x_c + a
 
 Local circle near a contact point (the D0 GT): fit_circle on the lowest part

@@ -1,6 +1,6 @@
 """Geometry package: droplet profiles in math coordinates (y up).
 
-Coordinate conventions (WORKFLOW.md §4)::
+Coordinate conventions::
 
     image coords (loaders, viz/)         math coords (everything else)
     (0,0) ──► x                          y ↑

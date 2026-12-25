@@ -1,0 +1,8 @@
+# Post-hoc robustness check: the ViT crop from the U-Net's box instead of the manual mask's box.
+# Inference only. The test split is scored a second time here; no model, threshold or checkpoint choice depends on it.
+eval_config: configs/evaluate.yaml   # labels, segmenter, regressor runs, crop margin, data config (mask_fit rule)
+match_iou: 0.5        # a labelled drop takes the predicted component whose box has IoU ≥ this with its manual box
+                      # (used only to attach the angle label; the crop uses the predicted box)
+figure_runs: [a_geom, b_unfilt, c_filt_t5, d_filt_real500, e_real500, e_real]
+out_dir: outputs/bbox_check
+results_dir: results  # tracked copies: bbox_check.csv (per training set), bbox_check_runs.csv (per run)

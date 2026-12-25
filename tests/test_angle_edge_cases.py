@@ -1,4 +1,4 @@
-r"""Edge cases of the secant-circle law and of the mask → angle instrument (CLAUDE.md §3: θ = 10°, 90°, 170°).
+r"""Edge cases of the secant-circle law and of the mask → angle instrument (θ = 10°, 90°, 170°).
 
             ___---___
          .-'         '-.          cos θ = b / R      (b > 0: center below the substrate → θ < 90°)
@@ -32,7 +32,7 @@ def test_closed_form_sign_convention():
     assert circle_contact_angle(CircleFit(0.0, 5.0, 10.0, 0.0)) == pytest.approx(120.0, abs=1e-9)
 
 
-# (θ, contact half-width a, canvas H=W, substrate origin) — drop sizes chosen so the cap is resolvable:
+# (θ, contact half-width a, canvas H=W, substrate origin). Drop sizes are chosen so the cap is resolvable:
 #   10°: height = a·tan(5°) = 13.1 px;  90°: R = 45 px;  170°: R = a / sin 170° = 115 px
 EDGE_CAPS = [
     (10.0, 150.0, 512, (256.0, 100.0)),

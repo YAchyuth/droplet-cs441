@@ -1,10 +1,14 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Secant Contact Angle Explorer</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secant contact angle explorer</title>
+<meta name="description" content="Interactive secant-circle model of a droplet: how the contact angle depends on the substrate position, and how sensitive it is to a baseline error.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: single lab-notebook column; instrument (drop) on top, sensitivity curve below, readouts as a gauge strip */
+*{box-sizing:border-box}
 :root{
   --bg:#f6f7f8; --panel:#ffffff; --fg:#1b2127; --muted:#5d6872; --line:#d9dee3;
   --water:#2f7fc8; --water-fill:rgba(47,127,200,.22); --substrate:#9aa3ab;
@@ -19,7 +23,7 @@
   --bg:#12161a; --panel:#1a2026; --fg:#e4e8ec; --muted:#97a2ad; --line:#2c343c;
   --water:#6aaeea; --water-fill:rgba(106,174,234,.22); --substrate:#5d6872;
   --angle:#e3a14a; --dist:#ee8a63; color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.6;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px}
 main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
 h1{font-family:var(--display);font-weight:500;font-size:1.9rem;line-height:1.2;margin:0;text-wrap:balance}
@@ -39,8 +43,10 @@ svg text{font-family:var(--body)}
 .gauge b{font-family:var(--mono);font-weight:500;font-size:1.45rem;font-variant-numeric:tabular-nums}
 .notes{color:var(--muted);font-size:.92rem;max-width:66ch}
 .notes p{margin:0 0 8px}
+.notes a{color:var(--water)}
 </style>
-
+</head>
+<body>
 <main>
   <header>
     <h1>Secant contact angle explorer</h1>
@@ -94,8 +100,8 @@ svg text{font-family:var(--body)}
   </section>
 
   <div class="notes">
-    <p>Sensitivity: <span class="eq">Δθ ≈ Δb / (R·sin θ)</span>. The same small slip in the baseline costs about 0.6° near 90° but over 3° near 10° or 170°, because the drop surface meets the substrate at a shallow slant there.</p>
-    <p>Checks: b = R gives 0°, b = 0 gives 90°, b = −R gives 180°; (chord/2)² + b² = R². Rotating the whole image leaves θ unchanged. For dataset generation, sample θ uniformly and set b = R·cos θ.</p>
+    <p>Sensitivity: <span class="eq">Δθ ≈ Δb / (R·sin θ)</span>. A baseline error of 1% of R changes the angle by about 0.6° near 90° and by more than 3° near 10° or 170°, where the drop surface meets the substrate at a shallow angle.</p>
+    <p>b = R gives 0°, b = 0 gives 90° and b = −R gives 180°. The chord satisfies (chord/2)² + b² = R². Rotating the whole image leaves θ unchanged. To generate a dataset, sample θ uniformly and set b = R·cos θ, as in the <a href="https://github.com/YAchyuth/droplet-cs441">droplet project</a>.</p>
   </div>
 </main>
 
@@ -111,7 +117,7 @@ const err=t=>0.01/Math.sin(t*Math.PI/180)*180/Math.PI;
   const add=(tag,attrs,txt)=>{const e=document.createElementNS(ns,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;g.appendChild(e);};
   for(let e=0;e<=4;e++){add('line',{x1:P.x0,x2:P.x1,y1:Y(e),y2:Y(e),style:'stroke:var(--line)'});add('text',{x:P.x0-8,y:Y(e)+4,'text-anchor':'end',style:'fill:var(--muted);font-size:12px'},e+'°');}
   for(let t=10;t<=170;t+=20){add('text',{x:X(t),y:P.y1+18,'text-anchor':'middle',style:'fill:var(--muted);font-size:12px'},t);}
-  let d='';for(let t=P.tmin;t<=P.tmax;t+=1){const e=err(t);d+=(d?'L':'M')+X(t).toFixed(1)+' '+Y(e).toFixed(1);}
+  let d='';for(let t=P.tmin;t<=P.tmax;t+=.5){const e=err(t);if(e>P.emax)continue;d+=(d?'L':'M')+X(t).toFixed(1)+' '+Y(e).toFixed(1);}
   $('curve').setAttribute('d',d);
 })();
 function upd(){
@@ -139,5 +145,5 @@ function upd(){
 }
 s.addEventListener('input',upd);upd();
 </script>
-
-</body></html>
+</body>
+</html>

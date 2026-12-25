@@ -1,0 +1,12 @@
+# Geometric self-check (label filter) of the renders
+data_config: configs/data.yaml          # mask_fit block = the same instrument as the real labels
+contours: outputs/contours/contours.parquet
+render_root: outputs/renders
+segmenter: outputs/self_check/segmenter/best.pt    # U-Net trained on D0 train masks only
+out_root: outputs/self_check
+sets_dir: outputs/self_check/sets
+taus: [3, 5, 8]                                # thresholds in degrees; the best one is picked on real validation drops
+workers: 24
+# estimator: side circle with the analytic substrate line given (lowest noise, see train_segmenter);
+# contour points closer than this to the line are ignored (px at 448², scaled ×512/448 for renders)
+kb_band_px: 5.0

@@ -1,4 +1,4 @@
-"""Figures for Phase 3 (conditioning maps and B0 renders). Image coords for display.
+"""Figures of conditioning maps and classical renders. Image coords for display.
 
     conditioning_panel:
     ┌─────────┬─────────┬─────────┬─────────┬─────────┐

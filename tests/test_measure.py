@@ -23,9 +23,8 @@ CLEAN = dict(bg_level=0.85, bg_gradient=0.05, vignette=0.1, sub_level=0.3, drop_
              highlight_sigma=0.2, reflection_gain=0.6, blur_sigma=0.8, noise_sigma=0.01, gamma=1.0)
 
 
-# Settings of the ported classical (back-lit) measurement module, inlined from the inherited
-# configs p3_conditioning.yaml / p4_measure.yaml of /home/aky3/droplet (not used by this repo's pipeline,
-# kept as regression tests of the ported code).
+# Settings of the classical (back-lit) measurement module. The pipeline does not use this module;
+# these are regression tests of its code.
 COND_CFG = {"conditioning": dict(resample_step_px=0.05, band_px=6.0, edge_width_px=1.5, reflection_gain=0.6,
                                  reflection_fade=0.6, needle_width_px=10.0, needle_gap_px=25.0, needle_prob=0.3)}
 MEASURE_CFG = {
@@ -118,7 +117,7 @@ def test_blank_image_returns_nan_not_crash(cfgs):
 
 
 def test_conic_far_root_falls_back_to_circle(cfgs):
-    """Regression (Phase 4 log): an undercut side whose conic misses the baseline must not return a far root."""
+    """Regression: an undercut side whose conic misses the baseline must not return a far root."""
     img, meta = b0(circle_profile(152.0, 30.0), 0.5, cfgs, origin=(256.0, 120.0))
     r = measure_angles(img, cfgs[1])
     assert r.theta_L == pytest.approx(152.0, abs=2.0) and r.theta_R == pytest.approx(152.0, abs=2.0)

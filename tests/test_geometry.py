@@ -1,16 +1,16 @@
-"""Geometry tests (CLAUDE.md §3): every θ function against the closed form, incl. θ = 10°, 90°, 170°.
+"""Geometry tests: every θ function against the closed form, incl. θ = 10°, 90°, 170°.
 
     circle:   cos θ = b / R,  contact x = ±√(R² − b²),  θ < 90° ⇔ b > 0 (centre below the substrate)
     two_arc:  per side (R_side, b_side = R_side cos θ_side); θ_L = θ_R reduces exactly to the circle
     tangent:  a one-sided chord at each contact point reproduces the analytic θ (0.01°)
-    sampler:  Phase 3 drops fit the 512² canvas, θ marginals uniform, apex height ≥ 12 px
+    sampler:  drops fit the 512² canvas, θ marginals uniform, apex height ≥ 12 px
 """
 
 import numpy as np
 import pytest
 import yaml
 
-from src import phase3_contours as P3
+from src import make_contours as mc
 from src.geometry.circle import circle_profile, theta_from_bR
 from src.geometry.ellipse import ellipse_profile
 from src.geometry.parabola import parabola_profile
@@ -34,7 +34,7 @@ def all_profiles():
             yield two_arc_profile(th, th_R, 80.0)
 
 
-# ---- closed forms (CLAUDE.md §3) -------------------------------------------------------------
+# ---- closed forms -------------------------------------------------------------
 
 @pytest.mark.parametrize("theta", list(np.linspace(1, 179, 37)) + EDGE)
 def test_circle_theta_from_b_R(theta):
@@ -49,7 +49,7 @@ def test_circle_theta_from_b_R(theta):
 def test_circle_contacts_and_sign_convention(theta):
     a = 30.0
     p = circle_profile(theta, a)
-    sp = P3.side_params(p)
+    sp = mc.side_params(p)
     R, b = sp["R_L"], sp["b_L"]
     assert np.degrees(np.arccos(b / R)) == pytest.approx(theta, abs=1e-9)
     # contact points at x = ± sqrt(R² − b²) from the centre's x (= 0 here)
@@ -70,7 +70,7 @@ def test_circle_contacts_and_sign_convention(theta):
 def test_two_arc_side_circles_closed_form(th_L, th_R):
     w = 120.0
     p = two_arc_profile(th_L, th_R, w)
-    sp = P3.side_params(p)
+    sp = mc.side_params(p)
     xa = p.params["x_apex"]
     for side, th, x_c in (("L", th_L, p.x_L), ("R", th_R, p.x_R)):
         R, b = sp[f"R_{side}"], sp[f"b_{side}"]
@@ -132,26 +132,26 @@ def test_parabola_rejects_obtuse():
         parabola_profile(95.0, 10.0)
 
 
-# ---- Phase 3 sampler (configs/phase3_contours.yaml) ------------------------------------------
+# ---- contour sampler (configs/contours.yaml) ------------------------------------------
 
 @pytest.fixture(scope="module")
-def p3():
-    cfg = yaml.safe_load(open("configs/phase3_contours.yaml"))
-    stats = P3.real_stats(cfg["real_drops_csv"], cfg["image_size"], cfg["real_image_size"], cfg["size_clip_pct"])
-    draws = [P3.sample_contour(np.random.default_rng([99, i]), cfg, stats, f"t{i}", [99, i]) for i in range(1500)]
+def contours():
+    cfg = yaml.safe_load(open("configs/contours.yaml"))
+    stats = mc.real_stats(cfg["real_drops_csv"], cfg["image_size"], cfg["real_image_size"], cfg["size_clip_pct"])
+    draws = [mc.sample_contour(np.random.default_rng([99, i]), cfg, stats, f"t{i}", [99, i]) for i in range(1500)]
     return cfg, stats, draws
 
 
-def test_phase3_drops_inside_frame(p3):
-    cfg, _, draws = p3
+def test_sampler_drops_inside_frame(contours):
+    cfg, _, draws = contours
     S, m = cfg["image_size"], cfg["margin_px"]
     for contour, meta in draws:
         assert contour.min() >= m - 1e-9 and contour.max() <= S - 1 - m + 1e-9, meta["id"]
         assert 0 <= meta["bbox_x0"] < meta["bbox_x1"] <= S - 1 and 0 <= meta["bbox_y0"] < meta["bbox_y1"] <= S - 1
 
 
-def test_phase3_theta_marginals_uniform(p3):
-    cfg, _, draws = p3
+def test_sampler_theta_marginals_uniform(contours):
+    cfg, _, draws = contours
     lo, hi = cfg["theta_range"]
     for key in ("theta_L", "theta_R"):
         th = np.array([m[key] for _, m in draws])
@@ -162,8 +162,8 @@ def test_phase3_theta_marginals_uniform(p3):
             assert abs((th > edge).mean() - expected) < 4 * se, (key, edge)
 
 
-def test_phase3_families_and_asymmetry(p3):
-    cfg, _, draws = p3
+def test_sampler_families_and_asymmetry(contours):
+    cfg, _, draws = contours
     sym = np.array([m["symmetric"] for _, m in draws])
     p = cfg["symmetric_frac"]
     assert abs(sym.mean() - p) < 4 * np.sqrt(p * (1 - p) / len(sym))
@@ -175,8 +175,8 @@ def test_phase3_families_and_asymmetry(p3):
             assert abs(m["theta_L"] - m["theta_R"]) <= cfg["max_asym_deg"] + 1e-9
 
 
-def test_phase3_side_params_and_contacts(p3):
-    cfg, _, draws = p3
+def test_sampler_side_params_and_contacts(contours):
+    cfg, _, draws = contours
     for contour, m in draws[:300]:
         for s in ("L", "R"):
             assert np.degrees(np.arccos(m[f"b_{s}"] / m[f"R_{s}"])) == pytest.approx(m[f"theta_{s}"], abs=1e-6)
@@ -193,22 +193,22 @@ def test_phase3_side_params_and_contacts(p3):
         np.testing.assert_allclose(arc[-1], [m["cpL_x"], m["cpL_y"]], atol=1e-9)
 
 
-def test_phase3_sampler_deterministic(p3):
-    cfg, stats, _ = p3
-    a = P3.sample_contour(np.random.default_rng([7, 3]), cfg, stats, "x", [7, 3])
-    b = P3.sample_contour(np.random.default_rng([7, 3]), cfg, stats, "x", [7, 3])
+def test_sampler_deterministic(contours):
+    cfg, stats, _ = contours
+    a = mc.sample_contour(np.random.default_rng([7, 3]), cfg, stats, "x", [7, 3])
+    b = mc.sample_contour(np.random.default_rng([7, 3]), cfg, stats, "x", [7, 3])
     np.testing.assert_array_equal(a[0], b[0])
     assert a[1] == b[1]
 
 
-def test_phase3_size_tracks_real_drops(p3):
+def test_sampler_size_tracks_real_drops(contours):
     """Median synthetic drop size within 25 % of the real median (flat drops are widened by the height floor)."""
-    _, stats, draws = p3
+    _, stats, draws = contours
     syn = np.median([m["size_px"] for _, m in draws])
     assert abs(syn / np.median(stats["size_px"]) - 1) < 0.25
 
 
-# ---- inherited sampler (ported, still tested; not used by the Phase 3 pipeline) ---------------
+# ---- inherited sampler (not used by the pipeline) ---------------
 
 OLD_CFG = {
     "image_size": [512, 512], "theta_prior": "pooled_uniform",

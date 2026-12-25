@@ -1,4 +1,4 @@
-r"""Phase 5 self-check: a perfect "segmentation" (the analytic mask itself) must give back the exact labels.
+r"""Self-check: a perfect "segmentation" (the analytic mask itself) must give back the exact labels.
 
         analytic mask ──► (as soft mask) ──► known-baseline side circles ──► θ̂ ≈ θ_label
             .-'''-.
@@ -13,15 +13,15 @@ import pandas as pd
 import pytest
 import yaml
 
-from src import phase5_selfcheck as sc
+from src import self_check as sc
 
-CONTOURS = Path("outputs/phase3/contours.parquet")
+CONTOURS = Path("outputs/contours/contours.parquet")
 
 
 @pytest.fixture(scope="module")
 def rows():
     if not CONTOURS.exists():
-        pytest.skip("Phase 3 contours not built")
+        pytest.skip("contours not built")
     d = pd.read_parquet(CONTOURS)
     pick = [d[d.family == "circle"].theta_L.idxmin(), d[d.family == "circle"].theta_L.idxmax(),
             d[d.family == "two_arc"].index[0], d[d.family == "two_arc"].index[1]]
@@ -29,8 +29,8 @@ def rows():
 
 
 def test_perfect_mask_returns_labels(rows):
-    fit_cfg = yaml.safe_load(Path("configs/phase1_data.yaml").read_text())["mask_fit"]
-    band = yaml.safe_load(Path("configs/phase5_selfcheck.yaml").read_text())["kb_band_px"]
+    fit_cfg = yaml.safe_load(Path("configs/data.yaml").read_text())["mask_fit"]
+    band = yaml.safe_load(Path("configs/self_check.yaml").read_text())["kb_band_px"]
     sc._init(fit_cfg, band)
     for r in rows.itertuples():
         job = {"id": r.id, "mask_path": r.mask_path, "soft_path": r.mask_path,
@@ -48,7 +48,7 @@ def test_offset_mask_is_rejected(rows):
     """A drop drawn 6 px too low against the analytic line changes θ̂ by more than τ = 3° somewhere."""
     from PIL import Image
 
-    fit_cfg = yaml.safe_load(Path("configs/phase1_data.yaml").read_text())["mask_fit"]
+    fit_cfg = yaml.safe_load(Path("configs/data.yaml").read_text())["mask_fit"]
     sc._init(fit_cfg, 5.0)
     r = rows.iloc[2]
     m = np.asarray(Image.open(r.mask_path).convert("L"))

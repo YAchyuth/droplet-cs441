@@ -23,7 +23,7 @@ A component touching the image border is a truncated drop: at least one
 contact point is missing, so it cannot give both θ_L and θ_R.
 
 Also reports `gray_frac`: share of mask pixels in the ambiguous JPEG band
-(lo, hi) — how much compression ringing the threshold has to resolve.
+(lo, hi): how much compression ringing the threshold has to resolve.
 """
 
 from __future__ import annotations

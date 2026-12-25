@@ -1,0 +1,19 @@
+# Render the analytic conditions with SD 1.5 + fine-tuned ControlNet
+base_model: runwayml/stable-diffusion-v1-5
+contours: outputs/contours/contours.parquet
+out_root: outputs/renders
+seed_base: 1000000          # seed(id) = seed_base + int(id[1:]); identical across variants
+generation:
+  prompt: "photo of a water droplet on a surface, side view"      # = training caption
+  negative_prompt: "multiple droplets, extra droplets, cartoon, illustration, painting, 3d render, text, watermark, deformed, low quality"
+  steps: 25
+  guidance: 5.0
+  cond_scale: 1.0
+  batch_size: 8
+variants:
+  cn:                        # ControlNet only
+    controlnet: outputs/generator/controlnet/final
+  cn_lora:                   # + UNet LoRA (ablation)
+    controlnet: outputs/generator/controlnet/final
+    lora: outputs/generator/lora/final
+    lora_scale: 1.0

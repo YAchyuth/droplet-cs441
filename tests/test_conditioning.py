@@ -1,6 +1,6 @@
-"""Condition / mask rendering tests (CLAUDE.md Phase 3: condition format must match Phase 2).
+"""Condition / mask rendering tests (analytic and real conditions must use the same format).
 
-    render_condition (shared with the real Phase 2 pairs):  bright along the arc and at both contact
+    render_condition (shared with the real training pairs):  bright along the arc and at both contact
     points, dark away from the arc and the substrate line, 512² uint8, 1.5 px wide
     analytic mask: 0.5 iso-line within 1 px of the exact contour; bbox shortcut == full-frame field
 """
@@ -11,11 +11,11 @@ import numpy as np
 import pytest
 import yaml
 
-from src import phase3_contours as P3
+from src import make_contours as mc
 from src.geometry import to_image_coords
 from src.geometry.circle import circle_profile
 from src.geometry.sampler import place_profile, sample_drop
-from src.phase2_controlnet import render_condition
+from src.train_controlnet import render_condition
 from src.render.classic_render import render_classic, sample_render_params
 from src.render.conditioning import (curve_distance, densify, make_conditioning, mask_boundary_error, mirror,
                                      pixel_centers, signed_distance)
@@ -35,10 +35,10 @@ OLD_GEOM = {"image_size": [512, 512], "theta_prior": "pooled_uniform",
 
 
 @pytest.fixture(scope="module")
-def p3():
-    cfg = yaml.safe_load(open("configs/phase3_contours.yaml"))
-    stats = P3.real_stats(cfg["real_drops_csv"], cfg["image_size"], cfg["real_image_size"], cfg["size_clip_pct"])
-    draws = [P3.sample_contour(np.random.default_rng([5, i]), cfg, stats, f"t{i}", [5, i]) for i in range(12)]
+def contours():
+    cfg = yaml.safe_load(open("configs/contours.yaml"))
+    stats = mc.real_stats(cfg["real_drops_csv"], cfg["image_size"], cfg["real_image_size"], cfg["size_clip_pct"])
+    draws = [mc.sample_contour(np.random.default_rng([5, i]), cfg, stats, f"t{i}", [5, i]) for i in range(12)]
     return cfg, draws
 
 
@@ -47,25 +47,25 @@ def old_drop(i):
     return contour, asdict(meta)
 
 
-# ---- Phase 3 condition / mask ----------------------------------------------------------------
+# ---- analytic condition / mask ----------------------------------------------------------------
 
-def test_condition_format_matches_phase2(p3):
-    cfg, draws = p3
-    p2 = yaml.safe_load(open(cfg["phase2_config"]))
-    assert p2["resolution"] == cfg["image_size"] == 512
-    assert p2["edge_width_px"] == cfg["edge_width_px"]
+def test_condition_format_matches_controlnet(contours):
+    cfg, draws = contours
+    cn = yaml.safe_load(open(cfg["controlnet_config"]))
+    assert cn["resolution"] == cfg["image_size"] == 512
+    assert cn["edge_width_px"] == cfg["edge_width_px"]
     contour, meta = draws[0]
-    cond = P3.condition_image(contour, meta, cfg["image_size"], cfg["edge_width_px"])
+    cond = mc.condition_image(contour, meta, cfg["image_size"], cfg["edge_width_px"])
     assert cond.shape == (512, 512) and cond.dtype == np.uint8
 
 
 @pytest.mark.parametrize("i", range(12))
-def test_condition_bright_on_arc_and_contacts(p3, i):
+def test_condition_bright_on_arc_and_contacts(contours, i):
     """Nearest pixel centre to any arc point is ≤ 0.71 px away → value ≥ 1.25 − 0.71 > 0.5."""
-    cfg, draws = p3
+    cfg, draws = contours
     contour, meta = draws[i]
     S = cfg["image_size"]
-    cond = P3.condition_image(contour, meta, S, cfg["edge_width_px"]).astype(float) / 255
+    cond = mc.condition_image(contour, meta, S, cfg["edge_width_px"]).astype(float) / 255
     arc = to_image_coords(contour[: meta["n_arc"]], S)
     cols, rows = np.round(arc[:, 0]).astype(int), np.round(arc[:, 1]).astype(int)
     assert cond[rows, cols].min() > 0.5
@@ -81,45 +81,45 @@ def test_condition_bright_on_arc_and_contacts(p3, i):
     assert cond.ravel()[far].max() == 0.0
 
 
-def test_condition_identical_to_direct_render_condition(p3):
-    cfg, draws = p3
+def test_condition_identical_to_direct_render_condition(contours):
+    cfg, draws = contours
     contour, meta = draws[3]
-    a = P3.condition_image(contour, meta, 512, 1.5)
+    a = mc.condition_image(contour, meta, 512, 1.5)
     b = render_condition([contour[: meta["n_arc"]]], np.array([meta["origin_x"], meta["origin_y"]]),
                          np.radians(meta["tilt_deg"]), 512, 1.5)
     np.testing.assert_array_equal(a, b)
 
 
 @pytest.mark.parametrize("i", range(12))
-def test_phase3_mask_boundary_within_1px(p3, i):
-    cfg, draws = p3
+def test_mask_boundary_within_1px(contours, i):
+    cfg, draws = contours
     contour, meta = draws[i]
-    mask = P3.analytic_mask(contour, cfg["image_size"], cfg["mask_band_px"])
+    mask = mc.analytic_mask(contour, cfg["image_size"], cfg["mask_band_px"])
     assert mask_boundary_error(mask, contour) < cfg["alignment_tol_px"]
 
 
 @pytest.mark.parametrize("i", [0, 5, 9])
-def test_analytic_mask_bbox_shortcut_is_exact(p3, i):
-    _, draws = p3
+def test_analytic_mask_bbox_shortcut_is_exact(contours, i):
+    _, draws = contours
     contour, _ = draws[i]
     full = np.clip(0.5 - signed_distance(pixel_centers(512, 512), contour, step=0.05, band=6.0), 0, 1).reshape(512, 512)
-    np.testing.assert_array_equal(P3.analytic_mask(contour, 512, 6.0), full)
+    np.testing.assert_array_equal(mc.analytic_mask(contour, 512, 6.0), full)
 
 
-def test_analytic_mask_area_matches_polygon(p3):
-    _, draws = p3
+def test_analytic_mask_area_matches_polygon(contours):
+    _, draws = contours
     contour, _ = draws[1]
     x, y = contour.T
     area = 0.5 * abs(np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y))
-    assert P3.analytic_mask(contour, 512).sum() == pytest.approx(area, rel=0.01)
+    assert mc.analytic_mask(contour, 512).sum() == pytest.approx(area, rel=0.01)
 
 
-def test_silhouette_deterministic_and_drop_differs_from_background(p3):
-    cfg, draws = p3
+def test_silhouette_deterministic_and_drop_differs_from_background(contours):
+    cfg, draws = contours
     contour, meta = draws[2]
-    mask = P3.analytic_mask(contour, 512)
-    a = P3.silhouette(mask, meta, np.random.default_rng(1), cfg["silhouette"])
-    b = P3.silhouette(mask, meta, np.random.default_rng(1), cfg["silhouette"])
+    mask = mc.analytic_mask(contour, 512)
+    a = mc.silhouette(mask, meta, np.random.default_rng(1), cfg["silhouette"])
+    b = mc.silhouette(mask, meta, np.random.default_rng(1), cfg["silhouette"])
     np.testing.assert_array_equal(a, b)
     assert a.shape == (512, 512, 3) and a.dtype == np.uint8
     inside = mask > 0.99

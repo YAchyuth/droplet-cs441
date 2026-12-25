@@ -1,4 +1,4 @@
-r"""Diffusion helpers: ControlNet fine-tuning loop (Phase 2) and prompt utilities.
+r"""Diffusion helpers: ControlNet fine-tuning loop.
 
     (condition map, photo, caption) ──► VAE latents z0 ──► z_t = √ᾱ z0 + √(1−ᾱ) ε
                                                             │

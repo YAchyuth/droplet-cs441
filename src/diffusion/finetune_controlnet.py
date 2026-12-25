@@ -1,4 +1,4 @@
-r"""Fine-tune a ControlNet on (control, real photo) pairs — Phase 5b.
+r"""Fine-tune a ControlNet on (control, real photo) pairs.
 
     real photo ──VAE──► z0 ──+ noise ε at step t──► z_t ─┐
                                                           ▼

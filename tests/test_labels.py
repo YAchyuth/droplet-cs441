@@ -1,4 +1,4 @@
-r"""Integrity of the frozen real-data splits and of the mask-fitted label table (Phase 1).
+r"""Integrity of the frozen real-data splits and of the mask-fitted label table.
 
     dataset/{train,test}/images  ──►  data/splits/d0_{train,val,test}.csv  ──►  data/labels/real_drops.csv
           (delivered folders)            (frozen by sample id)                 (one row per drop)
@@ -16,6 +16,7 @@ TAGS = Path("data/labels/test_substrate_tags.csv")
 LEAKING_IDS = {"48", "521", "541", "551", "561", "571", "581", "591", "601", "611", "631"}
 
 pytestmark = pytest.mark.skipif(not (SPLITS / "SHA256SUMS").exists(), reason="splits not frozen yet")
+needs_photos = pytest.mark.skipif(not Path("dataset/train/images").exists(), reason="the private photos are not here")
 
 
 @pytest.fixture(scope="module")
@@ -24,12 +25,14 @@ def frames() -> pd.DataFrame:
                      ignore_index=True)
 
 
+@needs_photos
 def test_split_files_point_at_existing_dataset_files(frames):
     assert frames.path.str.startswith("dataset/").all()
     missing = [p for p in list(frames.path) + list(frames.mask_path) if not Path(p).exists()]
     assert not missing, missing[:5]
 
 
+@needs_photos
 def test_every_dataset_image_is_in_exactly_one_split(frames):
     on_disk = {(s, p.stem) for s in ("train", "test") for p in Path(f"dataset/{s}/images").glob("*.jpg")}
     listed = list(zip(frames.src_split, frames.name))

@@ -1,0 +1,50 @@
+# Final figures (figures/final/) + results tables (outputs/report/results_tables.md); CPU only
+contours: outputs/contours/contours.parquet
+pairs_dir: outputs/generator/pairs
+pair_index: 40                      # which single-drop D0 train pair illustrates panels ①–②
+render_root: outputs/renders
+softmask_root: outputs/self_check
+variant: cn
+selfcheck_csv: outputs/self_check/selfcheck_cn.csv
+selfcheck_dir: outputs/self_check
+selfcheck_variants: [cn, cn_lora, cn_8k]
+tau: 5                              # threshold selected on validation
+labels_csv: data/labels/real_drops.csv
+eval_config: configs/evaluate.yaml   # run labels
+eval_preds: outputs/evaluation/preds
+vit_run: auto                       # panel ⑥: auto = outputs/evaluation/selected_synthetic_run.txt (val-selected)
+results_table: outputs/evaluation/results_by_trainset.csv   # seed-aggregated; per seed: results_table.csv
+realism_csv: outputs/evaluation/realism.csv
+table_order: [a_geom, b_unfilt, b_unfilt_matched, c_filt_t3, c_filt_t5, c_filt_t8, d_filt_real500, e_real500, e_real,
+              ref_train_mean, ref_segmenter_fit, n500, n1000, n2000, n_all, unfilt_all, a_geom_all, bl_unfilt, bl_filt]
+copy:                               # source → name in figures/final/ (final_01_pipeline.png is drawn by the script)
+  figures/data/split_counts.png: final_02_data_splits.png
+  figures/data/theta_hist.png: final_03_real_label_distribution.png
+  figures/data/maskfit_qa_00.png: final_04_real_labels_maskfit_qa.png
+  figures/generator/heldout_step03000.png: final_05_controlnet_heldout.png
+  figures/generator/lora_heldout_step01500.png: final_06_lora_heldout.png
+  figures/contours/contours_25.png: final_07_analytic_contours.png
+  figures/contours/cond_vs_real.png: final_08_condition_format_match.png
+  figures/renders/samples_grid_cn.png: final_09_renders_cn.png
+  figures/renders/zoom_cn.png: final_10_renders_zoom_cn.png
+  figures/renders/samples_grid_cn_lora.png: final_11_renders_cn_lora.png
+  figures/self_check/segmenter_val_examples.png: final_12_segmenter_val_examples.png
+  figures/self_check/instrument_noise.png: final_13_instrument_noise.png
+  figures/self_check/dtheta_hist_cn_8k.png: final_14_selfcheck_dtheta_hist.png
+  figures/self_check/dtheta_vs_theta_cn_8k.png: final_15_selfcheck_error_law.png
+  figures/self_check/best_worst_cn_8k.png: final_16_selfcheck_best_worst.png
+  figures/self_check/acceptance_cn_8k.png: final_17_selfcheck_acceptance.png
+  figures/regressor/crops_augmentation.png: final_18_vit_input.png
+  figures/regressor/val_summary.png: final_19_val_summary.png
+  figures/evaluation/mae_by_trainset.png: final_20_mae_by_trainset.png
+  figures/evaluation/error_vs_theta.png: final_21_error_vs_theta.png
+  figures/evaluation/ablations.png: final_22_ablations.png
+  figures/evaluation/realism.png: final_23_realism.png
+  figures/evaluation/test_overlays_best.png: final_24_test_overlays_best.png
+  figures/evaluation/test_overlays_worst.png: final_25_test_overlays_worst.png
+  figures/environment/environment_card.png: final_26_environment_card.png
+  figures/evaluation/paired_differences.png: final_27_paired_differences.png
+  figures/evaluation/bbox_effect.png: final_28_unet_bbox_effect.png
+  figures/evaluation/bbox_examples.png: final_29_unet_bbox_examples.png
+  figures/data/split_similarity_nn_distance.png: final_30_split_nn_distance.png
+  figures/data/split_similarity_nn_examples.png: final_31_split_nn_examples.png
