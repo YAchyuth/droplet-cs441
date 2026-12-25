@@ -27,8 +27,8 @@ The test set is never used for training.
 - 7,309 drops, of which 7,161 are in kept frames. Kept frames show one drop (2,846), two (851), three (647), four (143) or
   five (20).
 - Drops with `label_ok` have a median bounding box of 133 × 58 px. The median substrate tilt is 1.0°.
-- Substrates are concrete, mortar, metal, glass, plastic, wood, textile and foam. Backdrops are blurred colourful prints or
-  screens. The drops are transparent and lit from the front, so these are not shadowgraphs. A few drops are coloured liquids
+- Substrates are concrete, mortar, metal, glass, plastic, wood, textile and foam. Backdrops are blurred colorful prints or
+  screens. The drops are transparent and lit from the front, so these are not shadowgraphs. A few drops are colored liquids
   (for example 429_3).
 
 ## Splits
@@ -80,7 +80,7 @@ surface and not an independent label source.
 
 Each test sample was tagged from one frame (`figures/data/test_porous_sheet_{1,2,3}.png`). Porous means concrete, mortar or
 another porous mineral. Smooth is everything else. There are 19 porous and 47 smooth samples, and 14 tags are marked uncertain
-in the `note` column, mainly fine-grained grey blocks (11, 21, 31, 48, 51), foams and boards. Porous surfaces also occur in the
+in the `note` column, mainly fine-grained gray blocks (11, 21, 31, 48, 51), foams and boards. Porous surfaces also occur in the
 training split.
 
 ## Known issues

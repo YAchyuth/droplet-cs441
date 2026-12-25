@@ -23,7 +23,7 @@ side, θ = arccos(b/R). A drop is used only if both sides give a stable fit, whi
 and 200 test drops. The primary test set is the 60 drops in the original `test/` folder. The
 [data card](../data/DATASETS.md) has the details.
 
-**Generator.** Stable Diffusion 1.5 with a ControlNet initialised from the canny ControlNet, fine-tuned on 3,894 pairs at
+**Generator.** Stable Diffusion 1.5 with a ControlNet initialized from the canny ControlNet, fine-tuned on 3,894 pairs at
 512 × 512. The condition is the drop arcs (1.5 px) and the substrate line, white on black. Training uses one fixed prompt,
 "photo of a water droplet on a surface, side view", 3,000 steps, batch size 8 and learning rate 1e-5 (23 minutes on one
 RTX 4090). A UNet LoRA (rank 16, 1,500 steps) on the frozen ControlNet is trained for the ablation.
@@ -44,7 +44,7 @@ baseline, is too noisy on segmenter masks (90th percentile 69° against 6° on v
 **Regressor.** DINOv2-S/14 with registers. The input is a square crop around the drop (1.5 × the longer side of its box,
 resized to 224 × 224), and the class token and mean patch token go through an MLP to (θ_L, θ_R)/180°. Every training set
 uses the same settings: 2,000 steps, batch size 64, AdamW (backbone 2e-5, head 5e-4), cosine schedule, smooth-L1 loss,
-colour, blur, noise, scale and shift augmentation, and horizontal flips that swap θ_L and θ_R. The checkpoint is chosen on
+color, blur, noise, scale and shift augmentation, and horizontal flips that swap θ_L and θ_R. The checkpoint is chosen on
 real validation drops. Predictions are averaged over the crop and its mirror image.
 
 **Evaluation.** Validation selects τ and the checkpoints. The test set was scored once for the main results and once more
@@ -174,9 +174,9 @@ The fitting code alone contributes a median error of 0.03°, and the segmenter a
 
 ## Robustness: bounding box from the segmenter
 
-The regressor's crop is centred on the bounding box of the manual mask. To see how much this helps, every checkpoint was
+The regressor's crop is centered on the bounding box of the manual mask. To see how much this helps, every checkpoint was
 scored again with the box taken from the U-Net segmenter (`python -m src.bbox_check`). Nothing was retrained or reselected.
-A labelled drop takes the segmented component whose box overlaps its manual box with IoU ≥ 0.5. This finds 285 of 293
+A labeled drop takes the segmented component whose box overlaps its manual box with IoU ≥ 0.5. This finds 285 of 293
 validation drops and all 200 test drops (median IoU 0.95). The eight misses are five frames of sample 164, whose manual box
 is shifted sideways from the drop, and three frames of one flat drop (sample 432) that the U-Net splits
 ([final_29](../figures/final/final_29_unet_bbox_examples.png)).
